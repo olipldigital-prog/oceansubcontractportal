@@ -689,10 +689,10 @@
               <h3 class="font-extrabold text-base text-blue-950">Registered Workers & QR-Code Activation Control</h3>
               <span class="text-xs font-semibold text-slate-500">Toggle QR Status to immediately allow or block gate scanning</span>
             </div>
-            <div class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950 leading-relaxed">
-              <strong>Automatic inactivity rule:</strong> If a worker has no attendance for 3 consecutive calendar days, the system automatically deactivates the QR ID. The daily check runs around 1:00 AM IST after those 3 full missed days. The QR will be rejected at the gate until an Admin reactivates it.
-              <br><strong>Admin reactivation procedure:</strong> Open this Worker Directory, search the worker by ID/name, confirm the worker is approved to return, then click the red <strong>AUTO-BLOCKED (Admin Enable)</strong> status button once. Confirm it changes to <strong>ACTIVE</strong>. The admin action syncs the status to the Google Sheets database; ask the worker to scan again.
-              <br><strong>QR scan troubleshooting:</strong> If the portal says “Unknown QR / ID Code”, confirm the exact ID No printed on the card exists in the Google Sheets <strong>Workers</strong> tab. Register/sync the worker or use <strong>Settings → Sync Now</strong>. Reprint the card if its QR does not encode the same ID No.
+            <div class="rounded-xl border border-blue-200 bg-blue-50 p-3 text-xs text-blue-950 leading-relaxed">
+              <strong>QR activation control:</strong> QR IDs remain active or inactive according to the Admin's manual activation setting. The system does not automatically deactivate workers for attendance inactivity.
+              <br><strong>Admin procedure:</strong> Search the worker by ID/name and use the QR Activation button to activate or deactivate that worker. The status is synchronized with Google Sheets.
+              <br><strong>QR scan troubleshooting:</strong> If the portal says “Unknown QR / ID Code”, confirm the exact ID No printed on the card exists in the Google Sheets <strong>Workers</strong> tab and that the QR is active.
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <input type="text" id="worker-search" oninput="renderWorkersDirectory()" placeholder="Search Name, ID No, Vendor..."
@@ -780,9 +780,14 @@
               </button>
             </div>
 
-            <button onclick="exportCurrentReportCSV()" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow">
-              Download Report CSV
-            </button>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="refreshReportsFromCloud()" class="px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold shadow">
+                Refresh from Google Sheets
+              </button>
+              <button onclick="exportCurrentReportCSV()" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow">
+                Download Report CSV
+              </button>
+            </div>
           </div>
 
           <!-- 1. DAILY ATTENDANCE REPORT SUB-VIEW -->
@@ -1022,7 +1027,7 @@
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 class="text-base font-extrabold text-amber-300">Google Apps Script Backend Code (Code.gs)</h3>
-              <p class="text-xs text-slate-400">Copy into script.google.com &rarr; Run installDailyAutoBlockTrigger once &rarr; Deploy as Web App (Execute as: Me) &rarr; Paste URL above.</p>
+              <p class="text-xs text-slate-400">Copy into script.google.com, connect your existing spreadsheet ID if required, then Deploy as Web App (Execute as: Me) and paste the Web App URL above.</p>
             </div>
             <div class="flex flex-wrap gap-2">
               <button type="button" onclick="downloadAppsScriptFile()" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow">
@@ -1044,7 +1049,7 @@
        APPLICATION JAVASCRIPT (LOGO SVG, IST CLOCK, VOICE, QR, STORAGE, SYNC)
        ===================================================================== -->
   <script>
-    const DEFAULT_BACKEND_URL = "https://script.google.com/macros/s/AKfycbywUHDhTXxpI_OnJWpT-ALGljM2TnWs7MFifVS5vWd-Ky8jPfg5AxHp4xg4OPSK9ic/exec";
+    const DEFAULT_BACKEND_URL = "https://script.google.com/macros/s/AKfycbw7RL2Kwmu0TEYOjLzNypXIKjxSFRG0z_loEI5Aj-fXsasBly6p6vDN1Oh5_tLrOcaCRg/exec";
 
     /* -----------------------------------------------------------------------
        1. CUSTOM SVG RECREATION OF OCEAN DELIVERING DREAMS LOGO
@@ -1544,7 +1549,7 @@
         validityUpTo: row.Validity || row.validityUpTo || '',
         eohsInductedOn: row['EOHS Date'] || row.eohsInductedOn || '',
         active: !['DEACTIVATED', 'INACTIVE', 'FALSE', '0', 'BLOCKED'].includes(activeText),
-        autoBlockReason: row['Auto Block Reason'] || row.autoBlockReason || '',
+        autoBlockReason: '',
         lastPresentDate: row['Last Present Date (IST)'] || row.lastPresentDate || '',
         photo: row.Photo || row['Photo URL'] || row.photo || generateDefaultAvatarSVG('OW', '#1e3a8a')
       };
@@ -1894,7 +1899,7 @@
       loadSettingsForm();
       refreshAllAdminViews();
       switchAdminTab('register');
-      // Refresh server-authoritative QR status (including automatic 3-day absence blocks).
+      // Refresh workers and attendance directly from the connected Google Sheets database.
       Promise.all([fetchCloudWorkersJsonp(), fetchCloudAttendanceJsonp()]).then(([cloudWorkers, cloudLogs]) => {
         const mergedWorkers = new Map(getWorkers().map(w => [normalizeWorkerId(w.idNo), w]));
         cloudWorkers.forEach(w => mergedWorkers.set(normalizeWorkerId(w.idNo), { ...(mergedWorkers.get(normalizeWorkerId(w.idNo)) || {}), ...w }));
@@ -1932,6 +1937,24 @@
       }
     }
 
+    function refreshReportsFromCloud() {
+      if (currentSessionRole !== 'ADMIN') return Promise.resolve();
+      showToast('Loading attendance records from Google Sheets...', 'info');
+      return fetchCloudAttendanceJsonp(20000).then(cloudLogs => {
+        setAttendance(cloudLogs);
+        renderAttendanceRegister();
+        renderDailyReport();
+        renderMonthlyReport();
+        renderIndividualReport();
+        showToast('Google Sheets attendance loaded: ' + cloudLogs.length + ' records.', 'success');
+        return cloudLogs;
+      }).catch(err => {
+        console.error('Google Sheets attendance refresh failed:', err);
+        showToast('Attendance refresh failed: ' + (err.message || err), 'error');
+        throw err;
+      });
+    }
+
     function syncCloudAttendanceForAdmin() {
       if (currentSessionRole !== 'ADMIN') return Promise.resolve();
       return fetchCloudAttendanceJsonp(15000).then(cloudLogs => {
@@ -1942,7 +1965,7 @@
         renderDailyReport();
         renderMonthlyReport();
         renderIndividualReport();
-      }).catch(err => console.warn('Cloud attendance refresh skipped:', err));
+      }).catch(err => { console.error('Cloud attendance refresh failed:', err); showToast('Google Sheets report connection failed: ' + (err.message || err), 'error'); });
     }
 
     function refreshAllAdminViews() {
@@ -2686,17 +2709,21 @@
  */
 var TIMEZONE_IST = 'Asia/Kolkata';
 var STANDARD_SHIFT_SECONDS = 28800;
+// For a standalone Apps Script project, paste the ID of your EXISTING Google Sheet here.
+// Leave blank only when this script is bound directly to that spreadsheet.
+var OCEAN_DATABASE_SPREADSHEET_ID = '';
 
 var WORKER_HEADERS = [
   'ID No','Pass No','Worker Name','Designation','Contractor Agency',
   'DOB-Age-Sex','Blood Group','Aadhar No','Project Location',
-  'Project Address','Issue Date','Validity','EOHS Date','QR Active','Updated At (IST)',
-  'Last Present Date (IST)','Auto Block Reason','QR Status Updated At (IST)','QR Reactivated Date (IST)'
+  'Project Address','Issue Date','Validity','EOHS Date','Photo','QR Active','Updated At (IST)',
+  'Last Present Date (IST)','Auto Block Reason','QR Status Updated At (IST)','QR Reactivated Date (IST)',
+  'Emergency Contact No','Project Manager','Safety Manager'
 ];
 var ATTENDANCE_HEADERS = [
   'UID','Date (IST)','ID No','Worker Name','Designation','Contractor Agency',
   'Punch Mode','IN-Time (IST)','OUT-Time (IST)','Total Hrs','Project Location',
-  'Overtime','Verified By','Recorded At (IST)'
+  'Overtime','Verified By','Recorded At (IST)','Photo'
 ];
 
 function doGet(e) {
@@ -2721,11 +2748,13 @@ function doGet(e) {
         timestampIST: formatISTNow_()
       };
     } else if (action === 'workers') {
-      evaluateThreeDayAbsenceBlocks_(ss);
       var ws = getOrCreateSheet_(ss, 'Workers', WORKER_HEADERS);
       result = { status: 'success', workers: getMinimalWorkers_(ws), timestampIST: formatISTNow_() };
+    } else if (action === 'attendance') {
+      var attendanceSheet = getOrCreateSheet_(ss, 'Attendance_Register', ATTENDANCE_HEADERS);
+      var workersSheet = getOrCreateSheet_(ss, 'Workers', WORKER_HEADERS);
+      result = { status: 'success', attendance: getAttendanceRecords_(attendanceSheet, workersSheet), timestampIST: formatISTNow_() };
     } else if (action === 'punch') {
-      evaluateThreeDayAbsenceBlocks_(ss);
       result = processServerPunch_(ss, p.raw || p.id || '', p.mode || 'CLOCK_IN');
     } else if (action === 'verify') {
       var kind = String(p.kind || '').toLowerCase();
@@ -2868,7 +2897,7 @@ function processServerPunch_(ss, rawQr, mode) {
 
     var rowData = [uid, today, worker.idNo, worker.name, worker.designation,
       worker.vendor, punchMode, inTime, outTime, total, worker.projectLocation,
-      overtime, 'Security Camera', recordedAt];
+      overtime, 'Security Camera', recordedAt, worker.photo || ''];
     if (mode === 'CLOCK_OUT') attendanceSheet.getRange(openRow, 1, 1, rowData.length).setValues([rowData]);
     else attendanceSheet.appendRow(rowData);
 
@@ -2877,7 +2906,7 @@ function processServerPunch_(ss, rawQr, mode) {
       designation: worker.designation, vendor: worker.vendor, punchMode: punchMode,
       inTime: inTime, outTime: outTime === 'On-Site' ? '' : outTime,
       totalHrs: total, projectLocation: worker.projectLocation,
-      overtime: overtime, verifiedBy: 'Security Camera'
+      overtime: overtime, verifiedBy: 'Security Camera', photo: worker.photo || ''
     };
     return {
       status: 'success',
@@ -2961,9 +2990,9 @@ function findWorker_(sheet, id) {
       vendor: String(cell('contractor agency') || ''),
       projectLocation: String(cell('project location') || ''),
       active: !['DEACTIVATED','INACTIVE','FALSE','0','BLOCKED'].includes(activeText),
-      autoBlockReason: String(cell('auto block reason') || ''),
+      autoBlockReason: '',
       lastPresentDate: String(cell('last present date (ist)') || ''),
-      photo: ''
+      photo: String(cell('photo') || cell('photo url') || '')
     };
   }
   return null;
@@ -2984,80 +3013,6 @@ function parseISTDateValue_(value) {
   return null;
 }
 
-function evaluateThreeDayAbsenceBlocks_(ss) {
-  var ws = getOrCreateSheet_(ss, 'Workers', WORKER_HEADERS);
-  var as = getOrCreateSheet_(ss, 'Attendance_Register', ATTENDANCE_HEADERS);
-  var workers = ws.getDataRange().getValues();
-  if (workers.length < 2) return 0;
-  var wh = workers[0];
-  var idCol = headerIndex_(wh, 'id no');
-  var activeCol = headerIndex_(wh, 'qr active');
-  var issueCol = headerIndex_(wh, 'issue date');
-  var lastCol = headerIndex_(wh, 'last present date (ist)');
-  var reasonCol = headerIndex_(wh, 'auto block reason');
-  var updatedCol = headerIndex_(wh, 'qr status updated at (ist)');
-  var reactivatedCol = wh.indexOf('QR Reactivated Date (IST)');
-  if ([idCol, activeCol].some(function(x) { return x < 0; })) return 0;
-
-  var attendance = as.getDataRange().getValues();
-  var ah = attendance.length ? attendance[0] : [];
-  var aId = headerIndex_(ah, 'id no');
-  var aDate = headerIndex_(ah, 'date (ist)');
-  // Attendance headers can be legacy labels; use positional fallback for this portal's standard schema.
-  if (aId < 0) aId = ah.indexOf('ID No');
-  if (aDate < 0) aDate = ah.indexOf('Date (IST)');
-  var latest = {};
-  if (aId >= 0 && aDate >= 0) {
-    for (var r = 1; r < attendance.length; r++) {
-      var wid = normalizeId_(attendance[r][aId]);
-      var dt = parseISTDateValue_(attendance[r][aDate]);
-      if (wid && dt && (!latest[wid] || dt.getTime() > latest[wid].getTime())) latest[wid] = dt;
-    }
-  }
-
-  var todayText = Utilities.formatDate(new Date(), TIMEZONE_IST, 'dd-MM-yyyy');
-  var today = parseISTDateValue_(todayText);
-  var changed = 0;
-  for (var i = 1; i < workers.length; i++) {
-    var id = normalizeId_(workers[i][idCol]);
-    if (!id) continue;
-    var active = String(workers[i][activeCol] || 'ACTIVE').toUpperCase();
-    if (['DEACTIVATED','INACTIVE','FALSE','0','BLOCKED'].indexOf(active) >= 0) continue;
-    var last = latest[id] || parseISTDateValue_(issueCol >= 0 ? workers[i][issueCol] : '');
-    var reactivated = reactivatedCol >= 0 ? parseISTDateValue_(workers[i][reactivatedCol]) : null;
-    if (reactivated && (!last || reactivated.getTime() > last.getTime())) last = reactivated;
-    if (!last) continue;
-    var daysAbsent = Math.floor((today.getTime() - last.getTime()) / 86400000);
-    // Daily trigger runs around 01:00 IST; >=4 means 3 full calendar dates were missed.
-    if (daysAbsent >= 4) {
-      var rowNo = i + 1;
-      ws.getRange(rowNo, activeCol + 1).setValue('DEACTIVATED');
-      if (lastCol >= 0) ws.getRange(rowNo, lastCol + 1).setValue(Utilities.formatDate(last, TIMEZONE_IST, 'dd-MM-yyyy'));
-      if (reasonCol >= 0) ws.getRange(rowNo, reasonCol + 1).setValue('AUTO_BLOCKED: 3 consecutive calendar days absent');
-      if (updatedCol >= 0) ws.getRange(rowNo, updatedCol + 1).setValue(formatISTNow_());
-      changed++;
-    } else if (lastCol >= 0 && latest[id]) {
-      ws.getRange(i + 1, lastCol + 1).setValue(Utilities.formatDate(last, TIMEZONE_IST, 'dd-MM-yyyy'));
-    }
-  }
-  return changed;
-}
-
-function runDailyThreeDayAbsenceCheck() {
-  var ss = getOrCreateDatabaseSpreadsheet_();
-  evaluateThreeDayAbsenceBlocks_(ss);
-}
-
-function installDailyAutoBlockTrigger() {
-  var triggers = ScriptApp.getProjectTriggers();
-  triggers.forEach(function(t) {
-    if (t.getHandlerFunction() === 'runDailyThreeDayAbsenceCheck') ScriptApp.deleteTrigger(t);
-  });
-  ScriptApp.newTrigger('runDailyThreeDayAbsenceCheck').timeBased().everyDays(1).atHour(1).create();
-  runDailyThreeDayAbsenceCheck();
-  return 'Daily QR auto-block trigger installed.';
-}
-
 function getMinimalWorkers_(sheet) {
   var data = sheet.getDataRange().getValues();
   if (data.length < 2) return [];
@@ -3076,10 +3031,61 @@ function getMinimalWorkers_(sheet) {
       'Project Location': String(value(r, 'project location') || ''),
       'QR Active': String(value(r, 'qr active') || 'ACTIVE'),
       'Last Present Date (IST)': String(value(r, 'last present date (ist)') || ''),
-      'Auto Block Reason': String(value(r, 'auto block reason') || ''),
-      'QR Reactivated Date (IST)': String(value(r, 'QR Reactivated Date (IST)') || '')
+      'Auto Block Reason': '',
+      'QR Reactivated Date (IST)': String(value(r, 'QR Reactivated Date (IST)') || ''),
+      'Photo': String(value(r, 'photo') || value(r, 'photo url') || '')
     };
   });
+}
+
+
+function getAttendanceRecords_(attendanceSheet, workersSheet) {
+  var data = attendanceSheet.getDataRange().getValues();
+  if (data.length < 2) return [];
+  var headers = data[0].map(function(h) { return String(h || '').trim().toLowerCase(); });
+  function idx(names, fallback) {
+    for (var i = 0; i < names.length; i++) { var found = headers.indexOf(names[i]); if (found >= 0) return found; }
+    return fallback;
+  }
+  function cell(row, names, fallback) { var i = idx(names, fallback); return i >= 0 ? row[i] : ''; }
+  function dateText(v) {
+    if (v instanceof Date && !isNaN(v.getTime())) return Utilities.formatDate(v, TIMEZONE_IST, 'dd-MM-yyyy');
+    var d = parseISTDateValue_(v);
+    return d ? Utilities.formatDate(d, TIMEZONE_IST, 'dd-MM-yyyy') : String(v || '').trim();
+  }
+  function timeText(v) {
+    if (v instanceof Date && !isNaN(v.getTime())) return Utilities.formatDate(v, TIMEZONE_IST, 'HH:mm:ss');
+    if (typeof v === 'number' && v >= 0 && v < 1) return secToHms_(Math.round(v * 86400));
+    return String(v || '').trim();
+  }
+  var workerData = workersSheet.getDataRange().getValues();
+  var wh = workerData.length ? workerData[0].map(function(h) { return String(h || '').trim().toLowerCase(); }) : [];
+  var workerPhotos = {};
+  for (var w = 1; w < workerData.length; w++) {
+    var wi = wh.indexOf('id no'); var wp = wh.indexOf('photo'); if (wp < 0) wp = wh.indexOf('photo url');
+    if (wi >= 0) workerPhotos[normalizeId_(workerData[w][wi])] = wp >= 0 ? String(workerData[w][wp] || '') : '';
+  }
+  return data.slice(1).filter(function(row) { return row.some(function(v) { return v !== '' && v !== null; }); }).map(function(row) {
+    var id = String(cell(row, ['id no','worker id'], 2) || '').trim();
+    var photo = String(cell(row, ['photo','photo url'], 14) || workerPhotos[normalizeId_(id)] || '');
+    return {
+      uid: String(cell(row, ['uid'], 0) || ''),
+      date: dateText(cell(row, ['date (ist)','date'], 1)),
+      idNo: id,
+      workerName: String(cell(row, ['worker name','name'], 3) || ''),
+      designation: String(cell(row, ['designation'], 4) || ''),
+      vendor: String(cell(row, ['contractor agency','contractor','vendor'], 5) || ''),
+      punchMode: String(cell(row, ['punch mode'], 6) || ''),
+      inTime: timeText(cell(row, ['in-time (ist)','in-time','in time'], 7)),
+      outTime: timeText(cell(row, ['out-time (ist)','out-time','out time'], 8)),
+      totalHrs: String(cell(row, ['total hrs','total hours'], 9) || ''),
+      projectLocation: String(cell(row, ['project location'], 10) || ''),
+      overtime: String(cell(row, ['overtime'], 11) || ''),
+      verifiedBy: String(cell(row, ['verified by'], 12) || ''),
+      recordedAt: String(cell(row, ['recorded at (ist)','recorded at'], 13) || ''),
+      photo: photo
+    };
+  }).reverse();
 }
 
 function response_(obj, callback) {
@@ -3094,9 +3100,7 @@ function jsonResponse_(obj) {
 }
 
 /**
- * Run this function ONCE from the Apps Script editor to start a fresh database.
- * It clears only data rows in Workers and Attendance_Register, preserving row 1
- * headers and all other spreadsheet tabs. This function is never called by doGet.
+ * DESTRUCTIVE: clears worker and attendance data. Do not run for normal setup.
  */
 function resetAttendanceDatabaseForFreshStart() {
   var ss = getOrCreateDatabaseSpreadsheet_();
@@ -3128,6 +3132,23 @@ function setDatabaseSpreadsheetId(spreadsheetId) {
   return ss.getUrl();
 }
 
+function testOceanDatabaseConnection() {
+  var ss = getOrCreateDatabaseSpreadsheet_();
+  var workers = getOrCreateSheet_(ss, 'Workers', WORKER_HEADERS);
+  var attendance = getOrCreateSheet_(ss, 'Attendance_Register', ATTENDANCE_HEADERS);
+  var result = {
+    status: 'success',
+    spreadsheetName: ss.getName(),
+    spreadsheetId: ss.getId(),
+    spreadsheetUrl: ss.getUrl(),
+    workersCount: Math.max(0, workers.getLastRow() - 1),
+    attendanceCount: Math.max(0, attendance.getLastRow() - 1),
+    timestampIST: formatISTNow_()
+  };
+  Logger.log(JSON.stringify(result));
+  return result;
+}
+
 function getOrCreateDatabaseSpreadsheet_() {
   // A container-bound script must use its bound spreadsheet before any stale saved ID.
   var active = SpreadsheetApp.getActiveSpreadsheet();
@@ -3135,13 +3156,15 @@ function getOrCreateDatabaseSpreadsheet_() {
     PropertiesService.getScriptProperties().setProperty('DB_ID', active.getId());
     return active;
   }
-  // Standalone script: use the explicitly configured database ID.
-  var savedId = PropertiesService.getScriptProperties().getProperty('DB_ID');
-  if (savedId) return SpreadsheetApp.openById(savedId);
-  var files = DriveApp.getFilesByName('OCEAN_Attendance_Portal_DB');
-  var ss = files.hasNext() ? SpreadsheetApp.open(files.next()) : SpreadsheetApp.create('OCEAN_Attendance_Portal_DB');
-  PropertiesService.getScriptProperties().setProperty('DB_ID', ss.getId());
-  return ss;
+  // Standalone script: require the existing spreadsheet ID. Never create a
+  // second empty database silently, because that makes the portal appear empty.
+  var savedId = OCEAN_DATABASE_SPREADSHEET_ID || PropertiesService.getScriptProperties().getProperty('DB_ID');
+  if (savedId) {
+    var configured = SpreadsheetApp.openById(savedId);
+    PropertiesService.getScriptProperties().setProperty('DB_ID', configured.getId());
+    return configured;
+  }
+  throw new Error("Database is not connected. Paste the existing spreadsheet ID into OCEAN_DATABASE_SPREADSHEET_ID at the top of Code.gs, save, and deploy again.");
 }
 function getOrCreateSheet_(ss, name, headers) {
   var sheet = ss.getSheetByName(name);
@@ -3180,8 +3203,6 @@ function upsertWorkerRow_(sheet, w) {
   var reactivatedNow = w.active !== false && !!wasInactive;
   var oldReactDateCol = headers.indexOf('QR Reactivated Date (IST)');
   var oldReactDate = oldReactDateCol >= 0 ? row[oldReactDateCol] : '';
-  var oldReasonCol = headerIndex_(headers, 'auto block reason');
-  var oldReason = oldReasonCol >= 0 ? row[oldReasonCol] : '';
   var values = {
     'ID No': w.idNo, 'Pass No': w.passNo || '', 'Worker Name': w.name || '',
     'Designation': w.designation || '', 'Contractor Agency': w.vendor || '',
@@ -3189,11 +3210,14 @@ function upsertWorkerRow_(sheet, w) {
     'Aadhar No': w.aadharNo || '', 'Aadhar No (masked)': maskAadhaar_(w.aadharNo || ''),
     'Project Location': w.projectLocation || '', 'Project Address': w.projectAddress || '',
     'Issue Date': w.issueDate || '', 'Validity': w.validityUpTo || '',
-    'EOHS Date': w.eohsInductedOn || '', 'Photo URL': w.photo || '',
+    'EOHS Date': w.eohsInductedOn || '', 'Photo': w.photo || '', 'Photo URL': w.photo || '',
     'QR Active': w.active === false ? 'DEACTIVATED' : 'ACTIVE',
-    'Auto Block Reason': w.active === false ? '' : (reactivatedNow ? '' : oldReason),
+    'Auto Block Reason': '',
     'QR Status Updated At (IST)': formatISTNow_(),
     'QR Reactivated Date (IST)': reactivatedNow ? Utilities.formatDate(new Date(), TIMEZONE_IST, 'dd-MM-yyyy') : oldReactDate,
+    'Emergency Contact No': w.emergencyContact || w.emergencyContactNo || '',
+    'Project Manager': w.projectManager || '',
+    'Safety Manager': w.safetyManager || '',
     'Updated At': formatISTNow_(), 'Updated At (IST)': formatISTNow_()
   };
   Object.keys(values).forEach(function(key) {
@@ -3223,7 +3247,7 @@ function upsertAttendanceRow_(sheet, a) {
   var row = [a.uid || ('LOG-' + Utilities.getUuid()), a.date || '', a.idNo || '',
     a.workerName || '', a.designation || '', a.vendor || '', mode, a.inTime || '',
     a.outTime || 'On-Site', total, a.projectLocation || '', overtime,
-    a.verifiedBy || 'Portal', formatISTNow_()];
+    a.verifiedBy || 'Portal', formatISTNow_(), a.photo || ''];
   for (var i = 1; i < data.length; i++) {
     var sameUid = String(data[i][0]) === String(a.uid || '');
     var sameOpenShift = mode === 'CLOCK_OUT' && normalizeId_(data[i][2]) === normalizeId_(a.idNo) &&
