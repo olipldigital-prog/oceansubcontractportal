@@ -863,21 +863,20 @@
             </div>
 
             <div class="overflow-x-auto border border-slate-200 rounded-xl">
-              <table class="w-full text-left border-collapse min-w-[900px]">
-                <thead>
-                  <tr class="bg-slate-800 text-white text-[11px] uppercase">
-                    <th class="py-2.5 px-3">S.No</th>
-                    <th class="py-2.5 px-3">Photo</th>
+              <table class="w-full text-left border-collapse min-w-[1450px]">
+                <thead><tr class="bg-slate-800 text-white text-[11px] uppercase"><th class="py-2.5 px-3">S.No</th>
+                    <th class="py-2.5 px-3">Date</th>
                     <th class="py-2.5 px-3">ID No</th>
+                    <th class="py-2.5 px-3">Photo</th>
                     <th class="py-2.5 px-3">Worker Name</th>
                     <th class="py-2.5 px-3">Designation</th>
-                    <th class="py-2.5 px-3">Contractor Agency</th>
+                    <th class="py-2.5 px-3">Contractor</th>
                     <th class="py-2.5 px-3">Project Location</th>
-                    <th class="py-2.5 px-3 text-center">Days Present</th>
-                    <th class="py-2.5 px-3 text-center">Total Working Hrs</th>
-                    <th class="py-2.5 px-3 text-center">Total Overtime Hrs</th>
-                  </tr>
-                </thead>
+                    <th class="py-2.5 px-3">IN-Time</th>
+                    <th class="py-2.5 px-3">OUT-Time</th>
+                    <th class="py-2.5 px-3">Total Hrs</th>
+                    <th class="py-2.5 px-3">Overtime</th>
+                    <th class="py-2.5 px-3">Verified By</th></tr></thead>
                 <tbody id="monthly-rep-tbody" class="divide-y divide-slate-200 text-xs sm:text-sm"></tbody>
               </table>
             </div>
@@ -906,19 +905,20 @@
             <div id="indiv-worker-profile" class="bg-blue-50/70 border border-blue-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4"></div>
 
             <div class="overflow-x-auto border border-slate-200 rounded-xl">
-              <table class="w-full text-left border-collapse min-w-[850px]">
-                <thead>
-                  <tr class="bg-blue-950 text-white text-[11px] uppercase">
-                    <th class="py-2.5 px-3">S.No</th>
-                    <th class="py-2.5 px-3">Date (DD-MM-YYYY)</th>
+              <table class="w-full text-left border-collapse min-w-[1450px]">
+                <thead><tr class="bg-blue-950 text-white text-[11px] uppercase"><th class="py-2.5 px-3">S.No</th>
+                    <th class="py-2.5 px-3">Date</th>
+                    <th class="py-2.5 px-3">ID No</th>
+                    <th class="py-2.5 px-3">Photo</th>
+                    <th class="py-2.5 px-3">Worker Name</th>
+                    <th class="py-2.5 px-3">Designation</th>
+                    <th class="py-2.5 px-3">Contractor</th>
                     <th class="py-2.5 px-3">Project Location</th>
-                    <th class="py-2.5 px-3">IN-Time (IST)</th>
-                    <th class="py-2.5 px-3">OUT-Time (IST)</th>
-                    <th class="py-2.5 px-3">Total Hrs.</th>
+                    <th class="py-2.5 px-3">IN-Time</th>
+                    <th class="py-2.5 px-3">OUT-Time</th>
+                    <th class="py-2.5 px-3">Total Hrs</th>
                     <th class="py-2.5 px-3">Overtime</th>
-                    <th class="py-2.5 px-3">Verified By</th>
-                  </tr>
-                </thead>
+                    <th class="py-2.5 px-3">Verified By</th></tr></thead>
                 <tbody id="indiv-rep-tbody" class="divide-y divide-slate-200 text-xs sm:text-sm"></tbody>
               </table>
             </div>
@@ -1192,6 +1192,7 @@
       }
 
       
+      
       // One-time local reset for this fresh deployment: no demo workers or attendance.
       if (localStorage.getItem('ocean_portal_fresh_data_version') !== FRESH_DATA_VERSION) {
         localStorage.setItem(STORAGE_KEYS.WORKERS, JSON.stringify([]));
@@ -1430,7 +1431,7 @@
         setAttendance(logs);
         pushToCloudIfEnabled('attendance', record);
 
-        speakVoice(`${worker.name}, Clocked In`);
+        speakVoice(`${worker.name}, clock-in successful`);
         showToast(`${worker.name} (${worker.idNo}) Clocked IN at ${ist.time} IST`, 'success');
         onAttendanceRecorded(worker, record, 'CLOCKED IN', ist);
         return { worker, record, actionStatus: 'CLOCKED IN', ist };
@@ -1463,7 +1464,7 @@
       setAttendance(logs);
       pushToCloudIfEnabled('attendance', record);
 
-      speakVoice(`${worker.name}, Clocked Out`);
+      speakVoice(`${worker.name}, clock-out successful`);
       showToast(`${worker.name} (${worker.idNo}) Clocked OUT at ${ist.time} IST (Total: ${record.totalHrs})`, 'warning');
       onAttendanceRecorded(worker, record, 'CLOCKED OUT', ist);
       return { worker, record, actionStatus: 'CLOCKED OUT', ist };
@@ -1585,6 +1586,34 @@
       });
     }
 
+    function mapCloudAttendance(row) {
+      return {
+        uid: String(row.uid || row.UID || ''),
+        date: String(row.date || row['Date (IST)'] || ''),
+        idNo: String(row.idNo || row['ID No'] || '').trim().toUpperCase(),
+        workerName: String(row.workerName || row['Worker Name'] || ''),
+        designation: String(row.designation || row.Designation || ''),
+        vendor: String(row.vendor || row['Contractor Agency'] || ''),
+        punchMode: String(row.punchMode || row['Punch Mode'] || ''),
+        inTime: String(row.inTime || row['IN-Time (IST)'] || ''),
+        outTime: String(row.outTime || row['OUT-Time (IST)'] || ''),
+        totalHrs: String(row.totalHrs || row['Total Hrs'] || ''),
+        projectLocation: String(row.projectLocation || row['Project Location'] || ''),
+        overtime: String(row.overtime || row.Overtime || ''),
+        verifiedBy: String(row.verifiedBy || row['Verified By'] || ''),
+        photo: String(row.photo || row.Photo || '')
+      };
+    }
+
+    function fetchCloudAttendanceJsonp(timeoutMs = 20000) {
+      return callBackendJsonp({ action: 'attendance' }, timeoutMs).then(payload => {
+        if (!payload || payload.status !== 'success' || !Array.isArray(payload.attendance)) {
+          throw new Error((payload && payload.message) || 'Could not load attendance records from Google Sheets');
+        }
+        return payload.attendance.map(mapCloudAttendance).filter(r => r.uid || r.idNo);
+      });
+    }
+
     function callBackendJsonp(params, timeoutMs = 20000) {
       return new Promise((resolve, reject) => {
         const cfg = getCloudConfig();
@@ -1670,7 +1699,7 @@
 
         const status = result.actionStatus ||
           (activeScannerMode === 'CLOCK_IN' ? 'CLOCKED IN' : 'CLOCKED OUT');
-        speakVoice(`${mergedWorker.name}, ${status}`);
+        speakVoice(`${mergedWorker.name}, ${status === 'CLOCKED IN' ? 'clock-in successful' : 'clock-out successful'}`);
         showToast(`${mergedWorker.name} (${mergedWorker.idNo}) ${status} at ${result.ist.time} IST`, 'success');
 
         if (isSecurityPortal) {
@@ -1866,12 +1895,15 @@
       refreshAllAdminViews();
       switchAdminTab('register');
       // Refresh server-authoritative QR status (including automatic 3-day absence blocks).
-      fetchCloudWorkersJsonp().then(cloudWorkers => {
-        const merged = new Map(getWorkers().map(w => [normalizeWorkerId(w.idNo), w]));
-        cloudWorkers.forEach(w => merged.set(normalizeWorkerId(w.idNo), { ...(merged.get(normalizeWorkerId(w.idNo)) || {}), ...w }));
-        setWorkers(Array.from(merged.values()));
+      Promise.all([fetchCloudWorkersJsonp(), fetchCloudAttendanceJsonp()]).then(([cloudWorkers, cloudLogs]) => {
+        const mergedWorkers = new Map(getWorkers().map(w => [normalizeWorkerId(w.idNo), w]));
+        cloudWorkers.forEach(w => mergedWorkers.set(normalizeWorkerId(w.idNo), { ...(mergedWorkers.get(normalizeWorkerId(w.idNo)) || {}), ...w }));
+        setWorkers(Array.from(mergedWorkers.values()));
+        const mergedLogs = new Map(getAttendance().map(r => [String(r.uid || `${r.idNo}|${r.date}`), r]));
+        cloudLogs.forEach(r => mergedLogs.set(String(r.uid || `${r.idNo}|${r.date}`), r));
+        setAttendance(Array.from(mergedLogs.values()).sort((a,b) => String(b.date).localeCompare(String(a.date))));
         refreshAllAdminViews();
-      }).catch(err => console.warn('Cloud worker status refresh skipped:', err));
+      }).catch(err => console.warn('Cloud attendance refresh skipped:', err));
     }
 
     function switchAdminTab(tabKey) {
@@ -1896,7 +1928,21 @@
         renderDailyReport();
         renderMonthlyReport();
         renderIndividualReport();
+        syncCloudAttendanceForAdmin();
       }
+    }
+
+    function syncCloudAttendanceForAdmin() {
+      if (currentSessionRole !== 'ADMIN') return Promise.resolve();
+      return fetchCloudAttendanceJsonp(15000).then(cloudLogs => {
+        const merged = new Map(getAttendance().map(r => [String(r.uid || `${r.idNo}|${r.date}`), r]));
+        cloudLogs.forEach(r => merged.set(String(r.uid || `${r.idNo}|${r.date}`), r));
+        setAttendance(Array.from(merged.values()).sort((a,b) => String(b.date).localeCompare(String(a.date))));
+        renderAttendanceRegister();
+        renderDailyReport();
+        renderMonthlyReport();
+        renderIndividualReport();
+      }).catch(err => console.warn('Cloud attendance refresh skipped:', err));
     }
 
     function refreshAllAdminViews() {
@@ -2499,91 +2545,74 @@
       });
     }
 
+    function attendancePhotoForRecord(record) {
+      const worker = getWorkers().find(w => normalizeWorkerId(w.idNo) === normalizeWorkerId(record.idNo));
+      return record.photo || (worker && worker.photo) || generateDefaultAvatarSVG('OW', '#1e3a8a');
+    }
+
+    function renderAttendanceReportRows(tbody, rows, emptyMessage) {
+      if (!tbody) return;
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="13" class="py-6 text-center text-slate-400 font-semibold">${emptyMessage}</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = rows.map((l, i) => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2 px-3 font-bold">${i + 1}</td>
+          <td class="py-2 px-3 font-mono">${l.date || ''}</td>
+          <td class="py-2 px-3 font-mono font-bold text-blue-900">${l.idNo || ''}</td>
+          <td class="py-2 px-3"><img src="${attendancePhotoForRecord(l)}" class="w-9 h-9 rounded-full object-cover" alt="Worker photo"></td>
+          <td class="py-2 px-3 font-bold">${l.workerName || ''}</td>
+          <td class="py-2 px-3">${l.designation || ''}</td>
+          <td class="py-2 px-3">${l.vendor || ''}</td>
+          <td class="py-2 px-3 text-xs font-semibold">${l.projectLocation || ''}</td>
+          <td class="py-2 px-3 font-mono text-emerald-700 font-bold">${l.inTime || ''}</td>
+          <td class="py-2 px-3 font-mono text-amber-700 font-bold">${l.outTime || 'On-Site'}</td>
+          <td class="py-2 px-3 font-mono font-bold">${l.totalHrs || 'On-Site'}</td>
+          <td class="py-2 px-3 font-mono text-rose-600 font-bold">${l.overtime || '00:00:00'}</td>
+          <td class="py-2 px-3 text-xs text-slate-600">${l.verifiedBy || 'Portal'}</td>
+        </tr>`).join('');
+    }
+
+    function dateMatchesMonth(dateValue, monthFilter) {
+      if (!monthFilter) return true;
+      const date = String(dateValue || '').trim();
+      const normalizedFilter = monthFilter.replace(/\s/g, '').replace(':', '-');
+      const parts = date.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+      if (!parts) return date.includes(monthFilter);
+      const mm = String(parts[2]).padStart(2, '0');
+      const yyyy = parts[3];
+      const f = normalizedFilter.match(/^(\d{1,2})-(\d{4})$/);
+      return f ? mm === f[1].padStart(2, '0') && yyyy === f[2] : date.includes(monthFilter);
+    }
+
     function renderDailyReport() {
       const tbody = document.getElementById('daily-rep-tbody');
       if (!tbody) return;
-
-      const logs = getAttendance();
       const dFilter = (document.getElementById('daily-rep-date')?.value || '').trim();
       const pFilter = document.getElementById('daily-rep-project')?.value || '';
       const vFilter = document.getElementById('daily-rep-vendor')?.value || '';
       const qFilter = (document.getElementById('daily-rep-search')?.value || '').toLowerCase().trim();
-
-      const rows = logs.filter(l => {
-        return (!dFilter || l.date.includes(dFilter)) &&
-          (!pFilter || l.projectLocation === pFilter) &&
-          (!vFilter || l.vendor === vFilter) &&
-          (!qFilter || l.workerName.toLowerCase().includes(qFilter) || l.idNo.toLowerCase().includes(qFilter));
-      });
-
-      if (rows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="11" class="py-6 text-center text-slate-400 font-semibold">No daily records for selected date/filters.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = rows.map((l, i) => `
-        <tr class="hover:bg-slate-50">
-          <td class="py-2 px-3 font-bold">${i + 1}</td>
-          <td class="py-2 px-3 font-mono">${l.date}</td>
-          <td class="py-2 px-3 font-mono font-bold text-blue-900">${l.idNo}</td>
-          <td class="py-2 px-3"><img src="${(getWorkers().find(w => w.idNo === l.idNo)?.photo) || generateDefaultAvatarSVG('OW', '#1e3a8a')}" class="w-9 h-9 rounded-full object-cover" alt="Worker photo"></td><td class="py-2 px-3 font-bold">${l.workerName}</td>
-          <td class="py-2 px-3">${l.designation}</td>
-          <td class="py-2 px-3">${l.vendor}</td>
-          <td class="py-2 px-3 text-xs font-semibold">${l.projectLocation}</td>
-          <td class="py-2 px-3 font-mono text-emerald-700 font-bold">${l.inTime}</td>
-          <td class="py-2 px-3 font-mono text-amber-700 font-bold">${l.outTime || 'On-Site'}</td>
-          <td class="py-2 px-3 font-mono font-bold">${l.totalHrs}</td>
-          <td class="py-2 px-3 font-mono text-rose-600 font-bold">${l.overtime}</td>
-          <td class="py-2 px-3 text-xs text-slate-600">${l.verifiedBy || 'Portal'}</td>
-        </tr>
-      `).join('');
+      const rows = getAttendance().filter(l =>
+        (!dFilter || String(l.date || '').trim() === dFilter) &&
+        (!pFilter || l.projectLocation === pFilter) &&
+        (!vFilter || l.vendor === vFilter) &&
+        (!qFilter || String(l.workerName || '').toLowerCase().includes(qFilter) || String(l.idNo || '').toLowerCase().includes(qFilter))
+      );
+      renderAttendanceReportRows(tbody, rows, 'No daily records for selected date/filters.');
     }
 
     function renderMonthlyReport() {
       const tbody = document.getElementById('monthly-rep-tbody');
       if (!tbody) return;
-
-      const workers = getWorkers();
-      const logs = getAttendance();
       const mFilter = (document.getElementById('monthly-rep-month')?.value || '').trim();
       const pFilter = document.getElementById('monthly-rep-project')?.value || '';
       const vFilter = document.getElementById('monthly-rep-vendor')?.value || '';
       const qFilter = (document.getElementById('monthly-rep-search')?.value || '').toLowerCase().trim();
-
-      const filteredWorkers = workers.filter(w => {
-        return (!pFilter || w.projectLocation === pFilter) &&
-          (!vFilter || w.vendor === vFilter) &&
-          (!qFilter || w.name.toLowerCase().includes(qFilter) || w.idNo.toLowerCase().includes(qFilter));
-      });
-
-      tbody.innerHTML = filteredWorkers.map((w, idx) => {
-        const wLogs = logs.filter(l =>
-          l.idNo.toUpperCase() === w.idNo.toUpperCase() &&
-          (!mFilter || l.date.endsWith(mFilter))
-        );
-        const uniqueDays = new Set(wLogs.map(l => l.date)).size;
-        let totalWorkSec = 0;
-        let totalOtSec = 0;
-        wLogs.forEach(l => {
-          if (l.totalHrs && l.totalHrs.includes(':')) totalWorkSec += parseTimeToSeconds(l.totalHrs);
-          if (l.overtime && l.overtime.includes(':')) totalOtSec += parseTimeToSeconds(l.overtime);
-        });
-
-        return `
-          <tr class="hover:bg-slate-50">
-            <td class="py-2.5 px-3 font-bold">${idx + 1}</td>
-            <td class="py-2.5 px-3"><img src="${w.photo || generateDefaultAvatarSVG('OW', '#1e3a8a')}" class="w-9 h-9 rounded-full object-cover" alt="Worker photo"></td>
-            <td class="py-2.5 px-3 font-mono font-bold text-blue-900">${w.idNo}</td>
-            <td class="py-2.5 px-3 font-extrabold">${w.name}</td>
-            <td class="py-2.5 px-3">${w.designation}</td>
-            <td class="py-2.5 px-3">${w.vendor}</td>
-            <td class="py-2.5 px-3 text-xs font-semibold">${w.projectLocation}</td>
-            <td class="py-2.5 px-3 text-center font-extrabold text-blue-800">${uniqueDays} Days</td>
-            <td class="py-2.5 px-3 text-center font-mono font-bold text-emerald-700">${formatSecondsToHMS(totalWorkSec)}</td>
-            <td class="py-2.5 px-3 text-center font-mono font-bold text-rose-600">${formatSecondsToHMS(totalOtSec)}</td>
-          </tr>
-        `;
-      }).join('');
+      const rows = getAttendance().filter(l => dateMatchesMonth(l.date, mFilter) &&
+        (!pFilter || l.projectLocation === pFilter) && (!vFilter || l.vendor === vFilter) &&
+        (!qFilter || String(l.workerName || '').toLowerCase().includes(qFilter) || String(l.idNo || '').toLowerCase().includes(qFilter)));
+      renderAttendanceReportRows(tbody, rows, 'No monthly attendance records for selected month/filters.');
     }
 
     function filterIndividualWorkerDropdown() {
@@ -2600,66 +2629,23 @@
       const profileBox = document.getElementById('indiv-worker-profile');
       const tbody = document.getElementById('indiv-rep-tbody');
       if (!sel || !profileBox || !tbody) return;
-
       const workers = getWorkers();
       const worker = workers.find(w => w.idNo === sel.value) || workers[0];
-      if (!worker) return;
-
       const period = (document.getElementById('indiv-rep-period')?.value || '').trim();
-      const wLogs = getAttendance().filter(l =>
-        l.idNo.toUpperCase() === worker.idNo.toUpperCase() &&
-        (!period || l.date.includes(period))
-      );
-
-      let totalSec = 0;
-      let otSec = 0;
-      wLogs.forEach(l => {
-        if (l.totalHrs && l.totalHrs.includes(':')) totalSec += parseTimeToSeconds(l.totalHrs);
-        if (l.overtime && l.overtime.includes(':')) otSec += parseTimeToSeconds(l.overtime);
-      });
-
-      profileBox.innerHTML = `
-        <div class="flex items-center gap-3.5">
-          <img src="${worker.photo}" class="w-14 h-16 rounded-xl object-cover border-2 border-blue-300 shadow" />
-          <div>
-            <div class="text-base font-extrabold text-blue-950">${worker.name} <span class="font-mono text-xs text-blue-700">(${worker.idNo})</span></div>
-            <div class="text-xs font-semibold text-slate-600">${worker.designation} • ${worker.vendor}</div>
-            <div class="text-xs text-slate-500 mt-0.5">Site: <strong>${worker.projectLocation}</strong></div>
-          </div>
-        </div>
-        <div class="flex gap-4 text-center">
-          <div class="bg-white px-4 py-2 rounded-xl border border-blue-200">
-            <div class="text-[11px] font-bold text-slate-500">Shifts Logged</div>
-            <div class="text-lg font-extrabold text-blue-900">${wLogs.length}</div>
-          </div>
-          <div class="bg-white px-4 py-2 rounded-xl border border-blue-200">
-            <div class="text-[11px] font-bold text-slate-500">Total Hours</div>
-            <div class="text-lg font-mono font-extrabold text-emerald-700">${formatSecondsToHMS(totalSec)}</div>
-          </div>
-          <div class="bg-white px-4 py-2 rounded-xl border border-blue-200">
-            <div class="text-[11px] font-bold text-slate-500">Overtime</div>
-            <div class="text-lg font-mono font-extrabold text-rose-600">${formatSecondsToHMS(otSec)}</div>
-          </div>
-        </div>
-      `;
-
-      if (wLogs.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-slate-400 font-semibold">No attendance entries found for ${worker.name} in this period.</td></tr>`;
+      if (!worker) {
+        profileBox.innerHTML = '';
+        renderAttendanceReportRows(tbody, [], 'Select or register a worker to view attendance.');
         return;
       }
-
-      tbody.innerHTML = wLogs.map((l, i) => `
-        <tr class="hover:bg-slate-50">
-          <td class="py-2.5 px-3 font-bold">${i + 1}</td>
-          <td class="py-2.5 px-3 font-mono font-bold">${l.date}</td>
-          <td class="py-2.5 px-3 text-xs font-semibold">${l.projectLocation}</td>
-          <td class="py-2.5 px-3 font-mono font-bold text-emerald-700">${l.inTime}</td>
-          <td class="py-2.5 px-3 font-mono font-bold text-amber-700">${l.outTime || 'On-Site'}</td>
-          <td class="py-2.5 px-3 font-mono font-bold">${l.totalHrs}</td>
-          <td class="py-2.5 px-3 font-mono font-bold text-rose-600">${l.overtime}</td>
-          <td class="py-2.5 px-3 text-xs text-slate-600">${l.verifiedBy}</td>
-        </tr>
-      `).join('');
+      const wLogs = getAttendance().filter(l => normalizeWorkerId(l.idNo) === normalizeWorkerId(worker.idNo) &&
+        (!period || String(l.date || '').includes(period) || dateMatchesMonth(l.date, period)));
+      let totalSec = 0, otSec = 0;
+      wLogs.forEach(l => {
+        if (l.totalHrs && String(l.totalHrs).includes(':')) totalSec += parseTimeToSeconds(l.totalHrs);
+        if (l.overtime && String(l.overtime).includes(':')) otSec += parseTimeToSeconds(l.overtime);
+      });
+      profileBox.innerHTML = `<div class="flex items-center gap-3.5"><img src="${worker.photo || generateDefaultAvatarSVG('OW', '#1e3a8a')}" class="w-14 h-16 rounded-xl object-cover border-2 border-blue-300 shadow" alt="Worker photo"/><div><div class="text-base font-extrabold text-blue-950">${worker.name} <span class="font-mono text-xs text-blue-700">(${worker.idNo})</span></div><div class="text-xs font-semibold text-slate-600">${worker.designation} • ${worker.vendor}</div><div class="text-xs text-slate-500 mt-0.5">Site: <strong>${worker.projectLocation}</strong></div></div></div><div class="flex gap-4 text-center"><div class="bg-white px-4 py-2 rounded-xl border border-blue-200"><div class="text-[11px] font-bold text-slate-500">Records</div><div class="text-lg font-extrabold text-blue-900">${wLogs.length}</div></div><div class="bg-white px-4 py-2 rounded-xl border border-blue-200"><div class="text-[11px] font-bold text-slate-500">Total Hours</div><div class="text-lg font-mono font-extrabold text-emerald-700">${formatSecondsToHMS(totalSec)}</div></div><div class="bg-white px-4 py-2 rounded-xl border border-blue-200"><div class="text-[11px] font-bold text-slate-500">Overtime</div><div class="text-lg font-mono font-extrabold text-rose-600">${formatSecondsToHMS(otSec)}</div></div></div>`;
+      renderAttendanceReportRows(tbody, wLogs, `No attendance entries found for ${worker.name} in this period.`);
     }
 
     function downloadCSV(filename, rows) {
@@ -3490,7 +3476,6 @@ function errorText_(err) { return err && err.message ? err.message : String(err 
     }
 
 
-
     /* -----------------------------------------------------------------------
        14. BOOTSTRAP ON WINDOW LOAD
        ----------------------------------------------------------------------- */
@@ -3504,6 +3489,8 @@ function errorText_(err) { return err && err.message ? err.message : String(err 
       setScannerMode('CLOCK_IN');
       updateAllLiveClocks();
       setInterval(updateAllLiveClocks, 1000);
+      // Keep admin reports/register current when the security gate records punches on another device.
+      setInterval(() => { if (currentSessionRole === 'ADMIN') syncCloudAttendanceForAdmin(); }, 20000);
     });
   </script>
 </body>
