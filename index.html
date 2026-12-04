@@ -1191,7 +1191,7 @@
         }));
       }
 
-      
+
       
       // One-time local reset for this fresh deployment: no demo workers or attendance.
       if (localStorage.getItem('ocean_portal_fresh_data_version') !== FRESH_DATA_VERSION) {
@@ -2089,6 +2089,7 @@
         const photoUrl = w.photo || generateDefaultAvatarSVG(l.workerName.slice(0, 2).toUpperCase());
         const isClockedIn = !l.outTime;
 
+        
 
         return `
           <tr class="hover:bg-blue-50/50 transition">
