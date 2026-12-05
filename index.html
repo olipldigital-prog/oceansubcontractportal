@@ -485,7 +485,7 @@
             </div>
             <div>
               <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Filter by Date (DD-MM-YYYY)</label>
-              <input type="text" id="reg-filter-date" oninput="renderAttendanceRegister()" placeholder="e.g. 19:11: 2026 or All"
+              <input type="text" id="reg-filter-date" oninput="renderAttendanceRegister()" placeholder="DD-MM-YYYY or All"
                 class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono outline-none focus:border-blue-600" />
             </div>
             <div>
@@ -521,7 +521,7 @@
           </div>
 
           <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse min-w-[1250px]">
+            <table class="w-full text-left border-collapse min-w-[1350px]">
               <thead>
                 <tr class="bg-blue-950 text-white text-[11px] uppercase tracking-wider">
                   <th class="py-3 px-3">S.No</th>
@@ -535,6 +535,7 @@
                   <th class="py-3 px-3">OUT-Time</th>
                   <th class="py-3 px-3">Total Hrs.</th>
                   <th class="py-3 px-3">Project Location</th>
+                  <th class="py-3 px-3">Name of the Project</th>
                   <th class="py-3 px-3">Overtime</th>
                   <th class="py-3 px-3">Verified By</th>
                   <th class="py-3 px-3 text-center">Action</th>
@@ -631,6 +632,10 @@
               <label class="block text-xs font-bold text-slate-700 mb-1">Project Location (TN & Other States) *</label>
               <select id="w-project" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold outline-none focus:border-blue-600"></select>
             </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Name of the Project *</label>
+              <select id="w-project-name" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold outline-none focus:border-blue-600"></select>
+            </div>
 
             <div class="sm:col-span-2">
               <label class="block text-xs font-bold text-slate-700 mb-1">Project Site Address (Printed on Front ID Card) *</label>
@@ -712,7 +717,7 @@
           </div>
 
           <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse min-w-[1050px]">
+            <table class="w-full text-left border-collapse min-w-[1150px]">
               <thead>
                 <tr class="bg-slate-800 text-white text-[11px] uppercase tracking-wider">
                   <th class="py-3 px-3">Photo</th>
@@ -721,6 +726,7 @@
                   <th class="py-3 px-3">Designation</th>
                   <th class="py-3 px-3">Contractor Agency</th>
                   <th class="py-3 px-3">Project Location</th>
+                  <th class="py-3 px-3">Name of the Project</th>
                   <th class="py-3 px-3">QR Activation</th>
                   <th class="py-3 px-3 text-right">ID Card & Manage</th>
                 </tr>
@@ -828,6 +834,7 @@
                     <th class="py-2.5 px-3">Designation</th>
                     <th class="py-2.5 px-3">Contractor</th>
                     <th class="py-2.5 px-3">Project Location</th>
+                    <th class="py-2.5 px-3">Name of the Project</th>
                     <th class="py-2.5 px-3">IN-Time</th>
                     <th class="py-2.5 px-3">OUT-Time</th>
                     <th class="py-2.5 px-3">Total Hrs</th>
@@ -842,22 +849,27 @@
 
           <!-- 2. MONTHLY ATTENDANCE REPORT SUB-VIEW -->
           <div id="rep-view-monthly" class="hidden space-y-4">
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
               <div>
-                <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Month-Year Filter (MM: YYYY)</label>
-                <input type="text" id="monthly-rep-month" oninput="renderMonthlyReport()" placeholder="e.g. 11: 2026"
+                <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">From Date (DD-MM-YYYY)</label>
+                <input type="text" id="monthly-rep-from" oninput="renderMonthlyReport()" placeholder="01-11-2026"
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono bg-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">To Date (DD-MM-YYYY)</label>
+                <input type="text" id="monthly-rep-to" oninput="renderMonthlyReport()" placeholder="30-11-2026"
                   class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono bg-white" />
               </div>
               <div>
                 <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Project Location</label>
                 <select id="monthly-rep-project" onchange="renderMonthlyReport()" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white">
-                  <option value="">All Sites</option>
+                  <option value="">All Project Locations</option>
                 </select>
               </div>
               <div>
                 <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Contractor Agency</label>
                 <select id="monthly-rep-vendor" onchange="renderMonthlyReport()" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white">
-                  <option value="">All Vendors</option>
+                  <option value="">All Contractor Agencies</option>
                 </select>
               </div>
               <div>
@@ -866,7 +878,15 @@
                   class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white" />
               </div>
             </div>
+            <p class="text-[11px] text-slate-500">Absent days are calculated using every calendar day in the selected date range, including Sundays and public holidays. A worker is Present once per date if at least one attendance record exists for that date.</p>
 
+            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+              <table class="w-full text-left border-collapse min-w-[850px]">
+                <thead><tr class="bg-emerald-800 text-white text-[11px] uppercase"><th class="py-2.5 px-3">S.No</th><th class="py-2.5 px-3">ID No</th><th class="py-2.5 px-3">Worker Name</th><th class="py-2.5 px-3">Contractor Agency</th><th class="py-2.5 px-3">Project Location</th><th class="py-2.5 px-3">Total Calendar Days</th><th class="py-2.5 px-3">Present Days</th><th class="py-2.5 px-3">Absent Days</th></tr></thead>
+                <tbody id="monthly-summary-tbody" class="divide-y divide-slate-200 text-xs sm:text-sm"></tbody>
+              </table>
+            </div>
+            <div class="text-sm font-bold text-slate-700">Daily Attendance Records</div>
             <div class="overflow-x-auto border border-slate-200 rounded-xl">
               <table class="w-full text-left border-collapse min-w-[1450px]">
                 <thead><tr class="bg-slate-800 text-white text-[11px] uppercase"><th class="py-2.5 px-3">S.No</th>
@@ -877,6 +897,7 @@
                     <th class="py-2.5 px-3">Designation</th>
                     <th class="py-2.5 px-3">Contractor</th>
                     <th class="py-2.5 px-3">Project Location</th>
+                    <th class="py-2.5 px-3">Name of the Project</th>
                     <th class="py-2.5 px-3">IN-Time</th>
                     <th class="py-2.5 px-3">OUT-Time</th>
                     <th class="py-2.5 px-3">Total Hrs</th>
@@ -889,14 +910,19 @@
 
           <!-- 3. INDIVIDUAL WORKER ATTENDANCE REPORT SUB-VIEW -->
           <div id="rep-view-individual" class="hidden space-y-5">
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
               <div>
                 <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Select Worker</label>
                 <select id="indiv-rep-worker" onchange="renderIndividualReport()" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-bold bg-white"></select>
               </div>
               <div>
-                <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Filter Month (MM: YYYY) or Date</label>
-                <input type="text" id="indiv-rep-period" oninput="renderIndividualReport()" placeholder="e.g. 11: 2026 or 19:11: 2026"
+                <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">From Date (DD-MM-YYYY)</label>
+                <input type="text" id="indiv-rep-from" oninput="renderIndividualReport()" placeholder="01-11-2026"
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono bg-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">To Date (DD-MM-YYYY)</label>
+                <input type="text" id="indiv-rep-to" oninput="renderIndividualReport()" placeholder="30-11-2026"
                   class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono bg-white" />
               </div>
               <div>
@@ -919,6 +945,7 @@
                     <th class="py-2.5 px-3">Designation</th>
                     <th class="py-2.5 px-3">Contractor</th>
                     <th class="py-2.5 px-3">Project Location</th>
+                    <th class="py-2.5 px-3">Name of the Project</th>
                     <th class="py-2.5 px-3">IN-Time</th>
                     <th class="py-2.5 px-3">OUT-Time</th>
                     <th class="py-2.5 px-3">Total Hrs</th>
@@ -998,6 +1025,16 @@
               <div id="project-sites-pills" class="flex flex-wrap gap-1.5 pt-1"></div>
             </div>
 
+            <div class="space-y-2 pt-3 border-t border-slate-200">
+              <label class="block text-xs font-bold text-slate-700">Add Name of the Project (separate dropdown list)</label>
+              <div class="flex gap-2">
+                <input type="text" id="new-project-title" placeholder="Enter project name"
+                  class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-600" />
+                <button type="button" onclick="addProjectName()" class="px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold">+ Add Project</button>
+              </div>
+              <div id="project-names-pills" class="flex flex-wrap gap-1.5 pt-1"></div>
+            </div>
+
             <!-- Google Apps Script Web App URL Configuration -->
             <div class="pt-3 border-t border-slate-200 space-y-3">
               <label class="block text-xs font-bold text-slate-700">Google Apps Script Web App URL (Cloud Endpoint)</label>
@@ -1063,7 +1100,6 @@
     }
 
     
-    
 
     function generateDefaultAvatarSVG(initials, bgHex = '#1e40af') {
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="190" viewBox="0 0 160 190">
@@ -1076,6 +1112,7 @@
     }
 
 
+    
     
     /* -----------------------------------------------------------------------
        2. IST LIVE DATE & 24-HR TIME UTILITIES (DD-MM-YYYY & HH:MM:SS IST)
@@ -1216,6 +1253,8 @@
     function setAttendance(list) { localStorage.setItem(STORAGE_KEYS.ATTENDANCE, JSON.stringify(list)); }
     function getProjects() { return JSON.parse(localStorage.getItem(STORAGE_KEYS.PROJECTS)) || []; }
     function setProjects(list) { localStorage.setItem(STORAGE_KEYS.PROJECTS, JSON.stringify(list)); }
+    function getProjectNames() { return JSON.parse(localStorage.getItem('ocean_portal_project_names_v1')) || []; }
+    function setProjectNames(list) { localStorage.setItem('ocean_portal_project_names_v1', JSON.stringify(list)); }
     function getCloudConfig() { return JSON.parse(localStorage.getItem(STORAGE_KEYS.CLOUD)) || { webAppUrl: DEFAULT_BACKEND_URL, autoSync: true }; }
 
     /* -----------------------------------------------------------------------
@@ -1375,6 +1414,32 @@
       return `${h}:${m}:${s}`;
     }
 
+    function formatTimeDisplay(value) {
+      const match = String(value || '').trim().match(/(?:^|\s)(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+      return match ? `${match[1].padStart(2, '0')}:${match[2]}:${(match[3] || '00').padStart(2, '0')}` : (value || '');
+    }
+
+    function formatDurationDisplay(value) {
+      if (!value || value === 'On-Site') return value || '';
+      const normalized = formatTimeDisplay(value);
+      const match = String(normalized).match(/^(\d+):(\d{2})(?::(\d{2}))?$/);
+      if (!match) return String(value);
+      const hours = Number(match[1]);
+      const minutes = Number(match[2]);
+      return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')} Hrs`;
+    }
+
+    function formatDateDisplay(value) {
+      const s = String(value || '').trim();
+      let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if (m) return `${m[3].padStart(2, '0')}-${m[2].padStart(2, '0')}-${m[1]}`;
+      m = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+      if (m) return `${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}-${m[3]}`;
+      const d = new Date(s);
+      return !isNaN(d.getTime()) && !/^Sat Dec 30 1899/i.test(s)
+        ? `${String(d.getDate()).padStart(2, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${d.getFullYear()}` : s;
+    }
+
     /**
      * Enforces explicit 'CLOCK_IN' vs 'CLOCK_OUT' mode so arrival and departure
      * times are accurately recorded against today's shift in IST.
@@ -1429,6 +1494,7 @@
           outTime: '',
           totalHrs: 'On-Site',
           projectLocation: worker.projectLocation,
+          projectName: worker.projectName || '',
           overtime: '00:00:00',
           verifiedBy: verifiedSource,
           punchMode: 'CLOCK_IN'
@@ -1545,6 +1611,7 @@
         bloodGroup: row['Blood Group'] || row.bloodGroup || '',
         aadharNo: row['Aadhar No'] || row.aadharNo || '',
         projectLocation: row['Project Location'] || row.projectLocation || '',
+        projectName: row['Name of the Project'] || row.projectName || '',
         projectAddress: row['Project Address'] || row.projectAddress || '',
         issueDate: row['Issue Date'] || row.issueDate || '',
         validityUpTo: row.Validity || row.validityUpTo || '',
@@ -1605,6 +1672,7 @@
         outTime: String(row.outTime || row['OUT-Time (IST)'] || ''),
         totalHrs: String(row.totalHrs || row['Total Hrs'] || ''),
         projectLocation: String(row.projectLocation || row['Project Location'] || ''),
+        projectName: String(row.projectName || row['Name of the Project'] || ''),
         overtime: String(row.overtime || row.Overtime || ''),
         verifiedBy: String(row.verifiedBy || row['Verified By'] || ''),
         photo: String(row.photo || row.Photo || '')
@@ -1892,7 +1960,11 @@
 
       const ist = getISTNowParts();
       document.getElementById('daily-rep-date').value = ist.date;
-      document.getElementById('monthly-rep-month').value = ist.monthYear;
+      const monthStart = '01-' + ist.monthYear.replace('-', '-');
+      document.getElementById('monthly-rep-from').value = monthStart;
+      document.getElementById('monthly-rep-to').value = ist.date;
+      document.getElementById('indiv-rep-from').value = monthStart;
+      document.getElementById('indiv-rep-to').value = ist.date;
       document.getElementById('w-issue-date').value = ist.date;
       document.getElementById('w-eohs').value = ist.date;
 
@@ -1982,8 +2054,8 @@
 
     function populateFilterDropdowns() {
       const workers = getWorkers();
-      const projects = getProjects();
-      const vendors = [...new Set(workers.map(w => w.vendor).filter(Boolean))];
+      const projects = getProjects().slice().sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+      const vendors = [...new Set(workers.map(w => w.vendor).filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
 
       const projectSelectIds = [
         'reg-filter-project',
@@ -2000,6 +2072,14 @@
         el.innerHTML = firstOpt + projects.map(p => `<option value="${p}">${p}</option>`).join('');
         if (prev) el.value = prev;
       });
+
+      const projectNameSelect = document.getElementById('w-project-name');
+      if (projectNameSelect) {
+        const prevName = projectNameSelect.value;
+        const names = getProjectNames().slice().sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+        projectNameSelect.innerHTML = '<option value="">Select Project Name</option>' + names.map(n => `<option value="${n}">${n}</option>`).join('');
+        if (prevName) projectNameSelect.value = prevName;
+      }
 
       const vendorSelectIds = [
         'reg-filter-vendor',
@@ -2104,7 +2184,7 @@
       });
 
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="14" class="py-8 text-center text-slate-400 font-semibold">No attendance records match the current search/filter criteria.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="15" class="py-8 text-center text-slate-400 font-semibold">No attendance records match the current search/filter criteria.</td></tr>`;
         return;
       }
 
@@ -2118,7 +2198,7 @@
         return `
           <tr class="hover:bg-blue-50/50 transition">
             <td class="py-2.5 px-3 font-bold text-slate-600">${idx + 1}</td>
-            <td class="py-2.5 px-3 font-mono font-semibold text-slate-800 whitespace-nowrap">${l.date}</td>
+            <td class="py-2.5 px-3 font-mono font-semibold text-slate-800 whitespace-nowrap">${formatDateDisplay(l.date)}</td>
             <td class="py-2.5 px-3 whitespace-nowrap">
               <div class="flex items-center gap-2">
                 <div id="reg-qr-${l.uid}" class="w-9 h-9 bg-white p-0.5 border border-slate-300 rounded"></div>
@@ -2131,13 +2211,14 @@
             <td class="py-2.5 px-3 font-extrabold text-slate-900 whitespace-nowrap">${l.workerName}</td>
             <td class="py-2.5 px-3 text-slate-700">${l.designation}</td>
             <td class="py-2.5 px-3 text-slate-700 font-medium">${l.vendor}</td>
-            <td class="py-2.5 px-3 font-mono font-bold text-emerald-700 whitespace-nowrap">${l.inTime}</td>
+            <td class="py-2.5 px-3 font-mono font-bold text-emerald-700 whitespace-nowrap">${formatTimeDisplay(l.inTime)}</td>
             <td class="py-2.5 px-3 font-mono font-bold ${isClockedIn ? 'text-blue-600' : 'text-amber-700'} whitespace-nowrap">
-              ${l.outTime || '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px]">ON-SITE</span>'}
+              ${l.outTime ? formatTimeDisplay(l.outTime) : '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px]">ON-SITE</span>'}
             </td>
-            <td class="py-2.5 px-3 font-mono font-bold text-slate-800 whitespace-nowrap">${l.totalHrs}</td>
+            <td class="py-2.5 px-3 font-mono font-bold text-slate-800 whitespace-nowrap">${formatDurationDisplay(l.totalHrs)}</td>
             <td class="py-2.5 px-3 text-xs font-semibold text-blue-950">${l.projectLocation}</td>
-            <td class="py-2.5 px-3 font-mono font-bold ${l.overtime !== '00:00:00' ? 'text-rose-600' : 'text-slate-400'} whitespace-nowrap">${l.overtime}</td>
+            <td class="py-2.5 px-3 text-xs font-semibold text-blue-950">${l.projectName || ''}</td>
+            <td class="py-2.5 px-3 font-mono font-bold ${l.overtime !== '00:00:00' ? 'text-rose-600' : 'text-slate-400'} whitespace-nowrap">${formatDurationDisplay(l.overtime)}</td>
             <td class="py-2.5 px-3 text-xs font-semibold text-slate-600">${l.verifiedBy}</td>
             <td class="py-2.5 px-3 text-center whitespace-nowrap">
               ${isClockedIn
@@ -2239,6 +2320,7 @@
         bloodGroup: document.getElementById('w-blood').value,
         aadharNo: document.getElementById('w-aadhar').value.trim(),
         projectLocation: document.getElementById('w-project').value,
+        projectName: document.getElementById('w-project-name').value,
         projectAddress: document.getElementById('w-project-addr').value.trim(),
         issueDate: document.getElementById('w-issue-date').value.trim() || getISTNowParts().date,
         validityUpTo: document.getElementById('w-validity').value.trim() || '31-12-2027',
@@ -2280,6 +2362,7 @@
       document.getElementById('w-blood').value = w.bloodGroup;
       document.getElementById('w-aadhar').value = w.aadharNo;
       document.getElementById('w-project').value = w.projectLocation;
+      document.getElementById('w-project-name').value = w.projectName || '';
       document.getElementById('w-project-addr').value = w.projectAddress;
       document.getElementById('w-issue-date').value = w.issueDate;
       document.getElementById('w-validity').value = w.validityUpTo;
@@ -2345,7 +2428,7 @@
       });
 
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400 font-semibold">No registered workers found.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-400 font-semibold">No registered workers found.</td></tr>`;
         return;
       }
 
@@ -2366,6 +2449,7 @@
           <td class="py-2.5 px-3 text-slate-700">${w.designation}</td>
           <td class="py-2.5 px-3 text-slate-700 font-medium">${w.vendor}</td>
           <td class="py-2.5 px-3 text-xs font-semibold text-blue-950">${w.projectLocation}</td>
+          <td class="py-2.5 px-3 text-xs font-semibold">${w.projectName || ''}</td>
           <td class="py-2.5 px-3">
             <button onclick="toggleWorkerQRStatus('${w.idNo}')"
               class="px-3 py-1.5 rounded-full text-xs font-extrabold transition flex items-center gap-1.5 ${w.active ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-rose-100 text-rose-800 border border-rose-300'}">
@@ -2578,37 +2662,63 @@
     function renderAttendanceReportRows(tbody, rows, emptyMessage) {
       if (!tbody) return;
       if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="13" class="py-6 text-center text-slate-400 font-semibold">${emptyMessage}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="14" class="py-6 text-center text-slate-400 font-semibold">${emptyMessage}</td></tr>`;
         return;
       }
       tbody.innerHTML = rows.map((l, i) => `
         <tr class="hover:bg-slate-50">
           <td class="py-2 px-3 font-bold">${i + 1}</td>
-          <td class="py-2 px-3 font-mono">${l.date || ''}</td>
+          <td class="py-2 px-3 font-mono">${formatDateDisplay(l.date)}</td>
           <td class="py-2 px-3 font-mono font-bold text-blue-900">${l.idNo || ''}</td>
           <td class="py-2 px-3"><img src="${attendancePhotoForRecord(l)}" class="w-9 h-9 rounded-full object-cover" alt="Worker photo"></td>
           <td class="py-2 px-3 font-bold">${l.workerName || ''}</td>
           <td class="py-2 px-3">${l.designation || ''}</td>
           <td class="py-2 px-3">${l.vendor || ''}</td>
           <td class="py-2 px-3 text-xs font-semibold">${l.projectLocation || ''}</td>
-          <td class="py-2 px-3 font-mono text-emerald-700 font-bold">${l.inTime || ''}</td>
-          <td class="py-2 px-3 font-mono text-amber-700 font-bold">${l.outTime || 'On-Site'}</td>
-          <td class="py-2 px-3 font-mono font-bold">${l.totalHrs || 'On-Site'}</td>
-          <td class="py-2 px-3 font-mono text-rose-600 font-bold">${l.overtime || '00:00:00'}</td>
+          <td class="py-2 px-3 text-xs font-semibold">${l.projectName || ''}</td>
+          <td class="py-2 px-3 font-mono text-emerald-700 font-bold">${formatTimeDisplay(l.inTime)}</td>
+          <td class="py-2 px-3 font-mono text-amber-700 font-bold">${l.outTime ? formatTimeDisplay(l.outTime) : 'On-Site'}</td>
+          <td class="py-2 px-3 font-mono font-bold">${formatDurationDisplay(l.totalHrs || 'On-Site')}</td>
+          <td class="py-2 px-3 font-mono text-rose-600 font-bold">${formatDurationDisplay(l.overtime || '00:00:00')}</td>
           <td class="py-2 px-3 text-xs text-slate-600">${l.verifiedBy || 'Portal'}</td>
         </tr>`).join('');
     }
 
-    function dateMatchesMonth(dateValue, monthFilter) {
-      if (!monthFilter) return true;
-      const date = String(dateValue || '').trim();
-      const normalizedFilter = monthFilter.replace(/\s/g, '').replace(':', '-');
-      const parts = date.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
-      if (!parts) return date.includes(monthFilter);
-      const mm = String(parts[2]).padStart(2, '0');
-      const yyyy = parts[3];
-      const f = normalizedFilter.match(/^(\d{1,2})-(\d{4})$/);
-      return f ? mm === f[1].padStart(2, '0') && yyyy === f[2] : date.includes(monthFilter);
+    // Parse report dates without browser locale ambiguity. Report date inputs use DD-MM-YYYY.
+    function reportDateKey(value) {
+      const s = String(value || '').trim();
+      let m = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+      let day, month, year;
+      if (m) { day = Number(m[1]); month = Number(m[2]); year = Number(m[3]); }
+      else {
+        m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+        if (!m) return null;
+        year = Number(m[1]); month = Number(m[2]); day = Number(m[3]);
+      }
+      const d = new Date(Date.UTC(year, month - 1, day));
+      if (d.getUTCFullYear() !== year || d.getUTCMonth() !== month - 1 || d.getUTCDate() !== day) return null;
+      return Math.floor(d.getTime() / 86400000);
+    }
+
+    function reportRange(fromValue, toValue) {
+      const from = reportDateKey(fromValue), to = reportDateKey(toValue);
+      if (from === null || to === null) return { valid: false, days: 0, from: null, to: null };
+      if (from > to) return { valid: false, days: 0, from, to, error: 'From Date must be on or before To Date.' };
+      return { valid: true, from, to, days: to - from + 1 };
+    }
+
+    function isDateWithinReportRange(dateValue, range) {
+      const key = reportDateKey(dateValue);
+      return key !== null && key >= range.from && key <= range.to;
+    }
+
+    function uniquePresentDays(logs, range) {
+      const days = new Set();
+      logs.forEach(log => {
+        const key = reportDateKey(log.date);
+        if (key !== null && key >= range.from && key <= range.to) days.add(key);
+      });
+      return days.size;
     }
 
     function renderDailyReport() {
@@ -2619,7 +2729,7 @@
       const vFilter = document.getElementById('daily-rep-vendor')?.value || '';
       const qFilter = (document.getElementById('daily-rep-search')?.value || '').toLowerCase().trim();
       const rows = getAttendance().filter(l =>
-        (!dFilter || String(l.date || '').trim() === dFilter) &&
+        (!dFilter || formatDateDisplay(l.date) === formatDateDisplay(dFilter)) &&
         (!pFilter || l.projectLocation === pFilter) &&
         (!vFilter || l.vendor === vFilter) &&
         (!qFilter || String(l.workerName || '').toLowerCase().includes(qFilter) || String(l.idNo || '').toLowerCase().includes(qFilter))
@@ -2629,23 +2739,52 @@
 
     function renderMonthlyReport() {
       const tbody = document.getElementById('monthly-rep-tbody');
-      if (!tbody) return;
-      const mFilter = (document.getElementById('monthly-rep-month')?.value || '').trim();
+      const summaryBody = document.getElementById('monthly-summary-tbody');
+      if (!tbody || !summaryBody) return;
+      const range = reportRange(document.getElementById('monthly-rep-from')?.value, document.getElementById('monthly-rep-to')?.value);
       const pFilter = document.getElementById('monthly-rep-project')?.value || '';
       const vFilter = document.getElementById('monthly-rep-vendor')?.value || '';
       const qFilter = (document.getElementById('monthly-rep-search')?.value || '').toLowerCase().trim();
-      const rows = getAttendance().filter(l => dateMatchesMonth(l.date, mFilter) &&
-        (!pFilter || l.projectLocation === pFilter) && (!vFilter || l.vendor === vFilter) &&
-        (!qFilter || String(l.workerName || '').toLowerCase().includes(qFilter) || String(l.idNo || '').toLowerCase().includes(qFilter)));
-      renderAttendanceReportRows(tbody, rows, 'No monthly attendance records for selected month/filters.');
+      if (!range.valid) {
+        const message = range.error || 'Enter valid From Date and To Date in DD-MM-YYYY format.';
+        summaryBody.innerHTML = `<tr><td colspan="8" class="py-5 text-center text-rose-600 font-semibold">${message}</td></tr>`;
+        renderAttendanceReportRows(tbody, [], message);
+        return;
+      }
+
+      const workers = getWorkers().filter(w =>
+        (!vFilter || w.vendor === vFilter) && (!pFilter || w.projectLocation === pFilter) &&
+        (!qFilter || String(w.name || '').toLowerCase().includes(qFilter) || String(w.idNo || '').toLowerCase().includes(qFilter))
+      );
+      const allLogs = getAttendance();
+      const summaries = workers.map(worker => {
+        const id = normalizeWorkerId(worker.idNo);
+        const workerLogs = allLogs.filter(l => normalizeWorkerId(l.idNo) === id && isDateWithinReportRange(l.date, range));
+        const present = uniquePresentDays(workerLogs, range);
+        return { worker, present, absent: Math.max(0, range.days - present) };
+      });
+      if (!summaries.length) {
+        summaryBody.innerHTML = '<tr><td colspan="8" class="py-5 text-center text-slate-400 font-semibold">No workers match the selected agency / filters.</td></tr>';
+      } else {
+        summaryBody.innerHTML = summaries.map((item, i) => `<tr class="hover:bg-slate-50"><td class="py-2 px-3 font-bold">${i + 1}</td><td class="py-2 px-3 font-mono">${item.worker.idNo || ''}</td><td class="py-2 px-3 font-bold">${item.worker.name || ''}</td><td class="py-2 px-3">${item.worker.vendor || ''}</td><td class="py-2 px-3">${item.worker.projectLocation || ''}</td><td class="py-2 px-3 text-center">${range.days}</td><td class="py-2 px-3 text-center font-bold text-emerald-700">${item.present}</td><td class="py-2 px-3 text-center font-bold text-rose-600">${item.absent}</td></tr>`).join('');
+      }
+
+      const allowedIds = new Set(workers.map(w => normalizeWorkerId(w.idNo)));
+      const rows = allLogs.filter(l => isDateWithinReportRange(l.date, range) &&
+        allowedIds.has(normalizeWorkerId(l.idNo)) && (!vFilter || l.vendor === vFilter) &&
+        (!pFilter || l.projectLocation === pFilter));
+      rows.sort((a, b) => (reportDateKey(a.date) ?? 0) - (reportDateKey(b.date) ?? 0) || String(a.workerName || '').localeCompare(String(b.workerName || '')));
+      renderAttendanceReportRows(tbody, rows, 'No monthly attendance records for selected date range / filters.');
     }
 
     function filterIndividualWorkerDropdown() {
       const q = (document.getElementById('indiv-rep-search')?.value || '').toLowerCase().trim();
       const workers = getWorkers();
       const sel = document.getElementById('indiv-rep-worker');
-      const matches = workers.filter(w => w.name.toLowerCase().includes(q) || w.idNo.toLowerCase().includes(q));
+      const current = sel.value;
+      const matches = workers.filter(w => String(w.name || '').toLowerCase().includes(q) || String(w.idNo || '').toLowerCase().includes(q));
       sel.innerHTML = matches.map(w => `<option value="${w.idNo}">${w.idNo} — ${w.name} (${w.vendor})</option>`).join('');
+      if (matches.some(w => w.idNo === current)) sel.value = current;
       renderIndividualReport();
     }
 
@@ -2655,21 +2794,28 @@
       const tbody = document.getElementById('indiv-rep-tbody');
       if (!sel || !profileBox || !tbody) return;
       const workers = getWorkers();
-      const worker = workers.find(w => w.idNo === sel.value) || workers[0];
-      const period = (document.getElementById('indiv-rep-period')?.value || '').trim();
+      const worker = workers.find(w => normalizeWorkerId(w.idNo) === normalizeWorkerId(sel.value)) || workers[0];
+      const range = reportRange(document.getElementById('indiv-rep-from')?.value, document.getElementById('indiv-rep-to')?.value);
       if (!worker) {
         profileBox.innerHTML = '';
         renderAttendanceReportRows(tbody, [], 'Select or register a worker to view attendance.');
         return;
       }
-      const wLogs = getAttendance().filter(l => normalizeWorkerId(l.idNo) === normalizeWorkerId(worker.idNo) &&
-        (!period || String(l.date || '').includes(period) || dateMatchesMonth(l.date, period)));
+      if (!range.valid) {
+        profileBox.innerHTML = `<div class="text-sm font-semibold text-rose-600">${range.error || 'Enter valid From Date and To Date in DD-MM-YYYY format.'}</div>`;
+        renderAttendanceReportRows(tbody, [], range.error || 'Invalid date range.');
+        return;
+      }
+      const wLogs = getAttendance().filter(l => normalizeWorkerId(l.idNo) === normalizeWorkerId(worker.idNo) && isDateWithinReportRange(l.date, range));
       let totalSec = 0, otSec = 0;
       wLogs.forEach(l => {
         if (l.totalHrs && String(l.totalHrs).includes(':')) totalSec += parseTimeToSeconds(l.totalHrs);
         if (l.overtime && String(l.overtime).includes(':')) otSec += parseTimeToSeconds(l.overtime);
       });
-      profileBox.innerHTML = `<div class="flex items-center gap-3.5"><img src="${worker.photo || generateDefaultAvatarSVG('OW', '#1e3a8a')}" class="w-14 h-16 rounded-xl object-cover border-2 border-blue-300 shadow" alt="Worker photo"/><div><div class="text-base font-extrabold text-blue-950">${worker.name} <span class="font-mono text-xs text-blue-700">(${worker.idNo})</span></div><div class="text-xs font-semibold text-slate-600">${worker.designation} • ${worker.vendor}</div><div class="text-xs text-slate-500 mt-0.5">Site: <strong>${worker.projectLocation}</strong></div></div></div><div class="flex gap-4 text-center"><div class="bg-white px-4 py-2 rounded-xl border border-blue-200"><div class="text-[11px] font-bold text-slate-500">Records</div><div class="text-lg font-extrabold text-blue-900">${wLogs.length}</div></div><div class="bg-white px-4 py-2 rounded-xl border border-blue-200"><div class="text-[11px] font-bold text-slate-500">Total Hours</div><div class="text-lg font-mono font-extrabold text-emerald-700">${formatSecondsToHMS(totalSec)}</div></div><div class="bg-white px-4 py-2 rounded-xl border border-blue-200"><div class="text-[11px] font-bold text-slate-500">Overtime</div><div class="text-lg font-mono font-extrabold text-rose-600">${formatSecondsToHMS(otSec)}</div></div></div>`;
+      const presentDays = uniquePresentDays(wLogs, range);
+      const absentDays = Math.max(0, range.days - presentDays);
+      profileBox.innerHTML = `<div class="flex items-center gap-3.5"><img src="${worker.photo || generateDefaultAvatarSVG('OW', '#1e3a8a')}" class="w-14 h-16 rounded-xl object-cover border-2 border-blue-300 shadow" alt="Worker photo"/><div><div class="text-base font-extrabold text-blue-950">${worker.name} <span class="font-mono text-xs text-blue-700">(${worker.idNo})</span></div><div class="text-xs font-semibold text-slate-600">${worker.designation} • ${worker.vendor}</div><div class="text-xs text-slate-500 mt-0.5">Site: <strong>${worker.projectLocation}</strong></div><div class="text-xs text-slate-500 mt-0.5">Period: <strong>${document.getElementById('indiv-rep-from').value} to ${document.getElementById('indiv-rep-to').value}</strong></div></div></div><div class="flex flex-wrap gap-3 text-center"><div class="bg-white px-4 py-2 rounded-xl border border-blue-200"><div class="text-[11px] font-bold text-slate-500">Total Calendar Days</div><div class="text-lg font-extrabold text-blue-900">${range.days}</div></div><div class="bg-white px-4 py-2 rounded-xl border border-blue-200"><div class="text-[11px] font-bold text-slate-500">Present Days</div><div class="text-lg font-extrabold text-emerald-700">${presentDays}</div></div><div class="bg-white px-4 py-2 rounded-xl border border-blue-200"><div class="text-[11px] font-bold text-slate-500">Absent Days</div><div class="text-lg font-extrabold text-rose-600">${absentDays}</div></div><div class="bg-white px-4 py-2 rounded-xl border border-blue-200"><div class="text-[11px] font-bold text-slate-500">Attendance Records</div><div class="text-lg font-extrabold text-blue-900">${wLogs.length}</div></div><div class="bg-white px-4 py-2 rounded-xl border border-blue-200"><div class="text-[11px] font-bold text-slate-500">Total Hours</div><div class="text-lg font-mono font-extrabold text-emerald-700">${formatDurationDisplay(formatSecondsToHMS(totalSec))}</div></div><div class="bg-white px-4 py-2 rounded-xl border border-blue-200"><div class="text-[11px] font-bold text-slate-500">Overtime</div><div class="text-lg font-mono font-extrabold text-rose-600">${formatDurationDisplay(formatSecondsToHMS(otSec))}</div></div></div>`;
+      wLogs.sort((a, b) => (reportDateKey(a.date) ?? 0) - (reportDateKey(b.date) ?? 0));
       renderAttendanceReportRows(tbody, wLogs, `No attendance entries found for ${worker.name} in this period.`);
     }
 
@@ -2693,6 +2839,36 @@
     }
 
     function exportCurrentReportCSV() {
+      if (activeReportTab === 'monthly') {
+        const summary = [['S.No','ID No','Worker Name','Contractor Agency','Project Location','Total Calendar Days','Present Days','Absent Days']];
+        const range = reportRange(document.getElementById('monthly-rep-from')?.value, document.getElementById('monthly-rep-to')?.value);
+        if (!range.valid) { showToast('Please enter a valid monthly report date range.', 'error'); return; }
+        const vendor = document.getElementById('monthly-rep-vendor')?.value || '';
+        const project = document.getElementById('monthly-rep-project')?.value || '';
+        const query = (document.getElementById('monthly-rep-search')?.value || '').toLowerCase().trim();
+        const workers = getWorkers().filter(w => (!vendor || w.vendor === vendor) && (!project || w.projectLocation === project) && (!query || String(w.name || '').toLowerCase().includes(query) || String(w.idNo || '').toLowerCase().includes(query)));
+        workers.forEach((w, i) => {
+          const logs = getAttendance().filter(l => normalizeWorkerId(l.idNo) === normalizeWorkerId(w.idNo) && isDateWithinReportRange(l.date, range));
+          const present = uniquePresentDays(logs, range);
+          summary.push([i + 1, w.idNo, w.name, w.vendor, w.projectLocation, range.days, present, range.days - present]);
+        });
+        downloadCSV('Ocean_Monthly_Worker_Attendance_Summary.csv', summary);
+        showToast('Monthly worker-wise attendance summary exported.', 'success');
+        return;
+      }
+      if (activeReportTab === 'individual') {
+        const worker = getWorkers().find(w => normalizeWorkerId(w.idNo) === normalizeWorkerId(document.getElementById('indiv-rep-worker')?.value || ''));
+        const range = reportRange(document.getElementById('indiv-rep-from')?.value, document.getElementById('indiv-rep-to')?.value);
+        if (!worker || !range.valid) { showToast('Please select a worker and valid date range.', 'error'); return; }
+        const logs = getAttendance().filter(l => normalizeWorkerId(l.idNo) === normalizeWorkerId(worker.idNo) && isDateWithinReportRange(l.date, range));
+        const present = uniquePresentDays(logs, range);
+        const rows = [['Worker Name', worker.name], ['ID No', worker.idNo], ['Contractor Agency', worker.vendor], ['From Date', document.getElementById('indiv-rep-from').value], ['To Date', document.getElementById('indiv-rep-to').value], ['Total Calendar Days', range.days], ['Present Days', present], ['Absent Days', range.days - present], [], ['Date','ID No','Worker Name','Contractor Agency','IN-Time','OUT-Time','Total Hrs','Overtime']];
+        logs.sort((a, b) => (reportDateKey(a.date) ?? 0) - (reportDateKey(b.date) ?? 0));
+        logs.forEach(l => rows.push([formatDateDisplay(l.date), l.idNo, l.workerName, l.vendor, l.inTime, l.outTime, l.totalHrs, l.overtime]));
+        downloadCSV('Ocean_Individual_Worker_Attendance.csv', rows);
+        showToast('Individual worker attendance report exported.', 'success');
+        return;
+      }
       exportRegisterCSV();
     }
 
@@ -2719,12 +2895,12 @@ var WORKER_HEADERS = [
   'DOB-Age-Sex','Blood Group','Aadhar No','Project Location',
   'Project Address','Issue Date','Validity','EOHS Date','Photo','QR Active','Updated At (IST)',
   'Last Present Date (IST)','Auto Block Reason','QR Status Updated At (IST)','QR Reactivated Date (IST)',
-  'Emergency Contact No','Project Manager','Safety Manager'
+  'Emergency Contact No','Project Manager','Safety Manager','Name of the Project'
 ];
 var ATTENDANCE_HEADERS = [
   'UID','Date (IST)','ID No','Worker Name','Designation','Contractor Agency',
   'Punch Mode','IN-Time (IST)','OUT-Time (IST)','Total Hrs','Project Location',
-  'Overtime','Verified By','Recorded At (IST)','Photo'
+  'Overtime','Verified By','Recorded At (IST)','Photo','Name of the Project'
 ];
 
 function doGet(e) {
@@ -2906,7 +3082,7 @@ function processServerPunch_(ss, rawQr, mode) {
       uid: uid, date: today, idNo: worker.idNo, workerName: worker.name,
       designation: worker.designation, vendor: worker.vendor, punchMode: punchMode,
       inTime: inTime, outTime: outTime === 'On-Site' ? '' : outTime,
-      totalHrs: total, projectLocation: worker.projectLocation,
+      totalHrs: total, projectLocation: worker.projectLocation, projectName: worker.projectName || '',
       overtime: overtime, verifiedBy: 'Security Camera', photo: worker.photo || ''
     };
     return {
@@ -2990,6 +3166,7 @@ function findWorker_(sheet, id) {
       designation: String(cell('designation') || ''),
       vendor: String(cell('contractor agency') || ''),
       projectLocation: String(cell('project location') || ''),
+      projectName: String(cell('name of the project') || ''),
       active: !['DEACTIVATED','INACTIVE','FALSE','0','BLOCKED'].includes(activeText),
       autoBlockReason: '',
       lastPresentDate: String(cell('last present date (ist)') || ''),
@@ -3030,6 +3207,7 @@ function getMinimalWorkers_(sheet) {
       'Designation': String(value(r, 'designation') || ''),
       'Contractor Agency': String(value(r, 'contractor agency') || ''),
       'Project Location': String(value(r, 'project location') || ''),
+      'Name of the Project': String(value(r, 'name of the project') || ''),
       'QR Active': String(value(r, 'qr active') || 'ACTIVE'),
       'Last Present Date (IST)': String(value(r, 'last present date (ist)') || ''),
       'Auto Block Reason': '',
@@ -3059,6 +3237,11 @@ function getAttendanceRecords_(attendanceSheet, workersSheet) {
     if (typeof v === 'number' && v >= 0 && v < 1) return secToHms_(Math.round(v * 86400));
     return String(v || '').trim();
   }
+  function durationText(v) {
+    if (v instanceof Date && !isNaN(v.getTime())) return Utilities.formatDate(v, TIMEZONE_IST, 'HH:mm:ss');
+    if (typeof v === 'number' && v >= 0) return secToHms_(Math.round(v * 86400));
+    return String(v || '').trim();
+  }
   var workerData = workersSheet.getDataRange().getValues();
   var wh = workerData.length ? workerData[0].map(function(h) { return String(h || '').trim().toLowerCase(); }) : [];
   var workerPhotos = {};
@@ -3079,9 +3262,10 @@ function getAttendanceRecords_(attendanceSheet, workersSheet) {
       punchMode: String(cell(row, ['punch mode'], 6) || ''),
       inTime: timeText(cell(row, ['in-time (ist)','in-time','in time'], 7)),
       outTime: timeText(cell(row, ['out-time (ist)','out-time','out time'], 8)),
-      totalHrs: String(cell(row, ['total hrs','total hours'], 9) || ''),
+      totalHrs: durationText(cell(row, ['total hrs','total hours'], 9)),
       projectLocation: String(cell(row, ['project location'], 10) || ''),
-      overtime: String(cell(row, ['overtime'], 11) || ''),
+      projectName: String(cell(row, ['name of the project'], -1) || ''),
+      overtime: durationText(cell(row, ['overtime'], 11)),
       verifiedBy: String(cell(row, ['verified by'], 12) || ''),
       recordedAt: String(cell(row, ['recorded at (ist)','recorded at'], 13) || ''),
       photo: photo
@@ -3209,7 +3393,7 @@ function upsertWorkerRow_(sheet, w) {
     'Designation': w.designation || '', 'Contractor Agency': w.vendor || '',
     'DOB-Age-Sex': w.dobAgeSex || '', 'Blood Group': w.bloodGroup || '',
     'Aadhar No': w.aadharNo || '', 'Aadhar No (masked)': maskAadhaar_(w.aadharNo || ''),
-    'Project Location': w.projectLocation || '', 'Project Address': w.projectAddress || '',
+    'Project Location': w.projectLocation || '', 'Name of the Project': w.projectName || '', 'Project Address': w.projectAddress || '',
     'Issue Date': w.issueDate || '', 'Validity': w.validityUpTo || '',
     'EOHS Date': w.eohsInductedOn || '', 'Photo': w.photo || '', 'Photo URL': w.photo || '',
     'QR Active': w.active === false ? 'DEACTIVATED' : 'ACTIVE',
@@ -3248,7 +3432,7 @@ function upsertAttendanceRow_(sheet, a) {
   var row = [a.uid || ('LOG-' + Utilities.getUuid()), a.date || '', a.idNo || '',
     a.workerName || '', a.designation || '', a.vendor || '', mode, a.inTime || '',
     a.outTime || 'On-Site', total, a.projectLocation || '', overtime,
-    a.verifiedBy || 'Portal', formatISTNow_(), a.photo || ''];
+    a.verifiedBy || 'Portal', formatISTNow_(), a.photo || '', a.projectName || ''];
   for (var i = 1; i < data.length; i++) {
     var sameUid = String(data[i][0]) === String(a.uid || '');
     var sameOpenShift = mode === 'CLOCK_OUT' && normalizeId_(data[i][2]) === normalizeId_(a.idNo) &&
@@ -3290,6 +3474,8 @@ function errorText_(err) { return err && err.message ? err.message : String(err 
 
       document.getElementById('gas-code-block').textContent = GOOGLE_APPS_SCRIPT_TEMPLATE;
       renderProjectPills();
+      renderProjectNamePills();
+      populateFilterDropdowns();
     }
 
     function updateCredentials(e) {
@@ -3308,7 +3494,7 @@ function errorText_(err) { return err && err.message ? err.message : String(err 
     function renderProjectPills() {
       const container = document.getElementById('project-sites-pills');
       if (!container) return;
-      const projects = getProjects();
+      const projects = getProjects().slice().sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
       container.innerHTML = projects.map((p, idx) => `
         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-xs font-bold text-blue-900">
           ${p}
@@ -3324,6 +3510,7 @@ function errorText_(err) { return err && err.message ? err.message : String(err 
       const projects = getProjects();
       if (!projects.includes(val)) {
         projects.push(val);
+        projects.sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
         setProjects(projects);
         renderProjectPills();
         populateFilterDropdowns();
@@ -3337,6 +3524,41 @@ function errorText_(err) { return err && err.message ? err.message : String(err 
       projects.splice(idx, 1);
       setProjects(projects);
       renderProjectPills();
+      populateFilterDropdowns();
+    }
+
+    function renderProjectNamePills() {
+      const container = document.getElementById('project-names-pills');
+      if (!container) return;
+      const names = getProjectNames().slice().sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+      container.innerHTML = names.map((name, idx) => `
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-900">
+          ${name}
+          <button type="button" onclick="removeProjectName(${idx})" class="text-rose-600 hover:text-rose-800 ml-1">✕</button>
+        </span>`).join('');
+    }
+
+    function addProjectName() {
+      const input = document.getElementById('new-project-title');
+      const value = input.value.trim();
+      if (!value) return;
+      const names = getProjectNames();
+      if (!names.some(n => n.toLowerCase() === value.toLowerCase())) {
+        names.push(value);
+        names.sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+        setProjectNames(names);
+        renderProjectNamePills();
+        populateFilterDropdowns();
+        showToast(`Added project name: ${value}`, 'success');
+      }
+      input.value = '';
+    }
+
+    function removeProjectName(idx) {
+      const names = getProjectNames().slice().sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+      names.splice(idx, 1);
+      setProjectNames(names);
+      renderProjectNamePills();
       populateFilterDropdowns();
     }
 
