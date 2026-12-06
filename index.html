@@ -12,6 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <!-- QR Code Generator & Camera Scanner CDNs -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 
   <style>
@@ -791,7 +792,7 @@
                 Refresh from Google Sheets
               </button>
               <button onclick="exportCurrentReportCSV()" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow">
-                Download Report CSV
+                Download Report Excel / CSV
               </button>
             </div>
           </div>
@@ -2840,22 +2841,174 @@
 
     function exportCurrentReportCSV() {
       if (activeReportTab === 'monthly') {
-        const summary = [['S.No','ID No','Worker Name','Contractor Agency','Project Location','Total Calendar Days','Present Days','Absent Days']];
-        const range = reportRange(document.getElementById('monthly-rep-from')?.value, document.getElementById('monthly-rep-to')?.value);
-        if (!range.valid) { showToast('Please enter a valid monthly report date range.', 'error'); return; }
-        const vendor = document.getElementById('monthly-rep-vendor')?.value || '';
-        const project = document.getElementById('monthly-rep-project')?.value || '';
+        const range = reportRange(
+          document.getElementById('monthly-rep-from')?.value,
+          document.getElementById('monthly-rep-to')?.value
+        );
+        if (!range.valid) {
+          showToast(range.error || 'Please enter a valid monthly report date range.', 'error');
+          return;
+        }
+        if (typeof XLSX === 'undefined') {
+          showToast('Excel library could not load. Check internet connection and try again.', 'error');
+          return;
+        }
+
+        const vendorFilter = document.getElementById('monthly-rep-vendor')?.value || '';
+        const locationFilter = document.getElementById('monthly-rep-project')?.value || '';
         const query = (document.getElementById('monthly-rep-search')?.value || '').toLowerCase().trim();
-        const workers = getWorkers().filter(w => (!vendor || w.vendor === vendor) && (!project || w.projectLocation === project) && (!query || String(w.name || '').toLowerCase().includes(query) || String(w.idNo || '').toLowerCase().includes(query)));
-        workers.forEach((w, i) => {
-          const logs = getAttendance().filter(l => normalizeWorkerId(l.idNo) === normalizeWorkerId(w.idNo) && isDateWithinReportRange(l.date, range));
-          const present = uniquePresentDays(logs, range);
-          summary.push([i + 1, w.idNo, w.name, w.vendor, w.projectLocation, range.days, present, range.days - present]);
+        const allWorkers = getWorkers().filter(w =>
+          (!vendorFilter || String(w.vendor || '') === vendorFilter) &&
+          (!locationFilter || String(w.projectLocation || '') === locationFilter) &&
+          (!query || String(w.name || '').toLowerCase().includes(query) ||
+                    String(w.idNo || '').toLowerCase().includes(query))
+        );
+
+        if (!allWorkers.length) {
+          showToast('No workers found for the selected contractor / project filters.', 'warning');
+          return;
+        }
+
+        const allLogs = getAttendance();
+        const projectNames = [...new Set(allWorkers.map(w => String(w.projectName || '').trim()).filter(Boolean))];
+        const projectLabel = projectNames.length === 1 ? projectNames[0] :
+          (projectNames.length > 1 ? 'Multiple_Projects' : 'Project_Not_Set');
+        const fromText = document.getElementById('monthly-rep-from').value.trim();
+        const toText = document.getElementById('monthly-rep-to').value.trim();
+
+        // Excel workbook: one worksheet per contractor. If one contractor is selected,
+        // only that contractor is exported; "All Contractor Agencies" creates all sheets.
+        const workbook = XLSX.utils.book_new();
+        const contractors = [...new Set(allWorkers.map(w => String(w.vendor || 'Unassigned').trim() || 'Unassigned'))]
+          .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+
+        const dates = [];
+        for (let key = range.from; key <= range.to; key++) {
+          const d = new Date(key * 86400000);
+          dates.push({
+            key,
+            label: `${String(d.getUTCDate()).padStart(2, '0')}-${d.toLocaleString('en', { month: 'short', timeZone: 'UTC' })}`,
+            day: d.toLocaleString('en', { weekday: 'short', timeZone: 'UTC' })
+          });
+        }
+
+        const safeSheetName = name => (String(name || 'Contractor').replace(/[\\/?*[\]:]/g, ' ').trim().slice(0, 31) || 'Contractor');
+        const usedSheetNames = new Set();
+
+        contractors.forEach(contractor => {
+          const workers = allWorkers
+            .filter(w => (String(w.vendor || 'Unassigned').trim() || 'Unassigned') === contractor)
+            .sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
+          const rows = [];
+          const add = values => rows.push(values);
+
+          add(['Site Name: Oceans Lifespaces India Private Limited']);
+          add([`Title: Timesheet Report (Monthly)`]);
+          add([`Name of the Project: ${projectLabel}`]);
+          add([`Contractor Agency: ${contractor}`]);
+          add([`Date: ${fromText} - ${toText} (${range.days} days)`]);
+          add([`Applied Filters: Contractor Agency: ${contractor} | Project Location: ${locationFilter || 'All Sites'} | Project Name: ${projectLabel}`]);
+          add([]);
+
+          const fixedHeaders = [
+            'Sr_No', 'Base Site Name', 'Employee-Id', 'Name', 'Contractor Agency',
+            'Department', 'Designation', 'Description'
+          ];
+          const dailyHeaders = dates.map(d => `${d.label} (${d.day})`);
+          add([...fixedHeaders, ...dailyHeaders, 'Overtime Hrs', 'PR', 'WO', 'POW', 'Total WO', 'AB', 'PH', 'POH', 'Total PH', 'Leave', 'Payable Days']);
+
+          workers.forEach((worker, workerIndex) => {
+            const workerId = normalizeWorkerId(worker.idNo);
+            const workerLogs = allLogs.filter(l =>
+              normalizeWorkerId(l.idNo) === workerId &&
+              isDateWithinReportRange(l.date, range)
+            );
+            const byDate = new Map();
+            workerLogs.forEach(log => {
+              const key = reportDateKey(log.date);
+              if (key === null) return;
+              const old = byDate.get(key) || {};
+              // Keep the first valid IN and the latest OUT for a date; do not duplicate a date.
+              byDate.set(key, {
+                ...old,
+                inTime: old.inTime || log.inTime || '',
+                outTime: log.outTime || old.outTime || '',
+                totalHrs: log.totalHrs || old.totalHrs || '',
+                overtime: log.overtime || old.overtime || ''
+              });
+            });
+
+            const presentKeys = new Set(byDate.keys());
+            const presentDays = presentKeys.size;
+            const absentDays = Math.max(0, range.days - presentDays);
+            const sumDuration = field => {
+              let seconds = 0;
+              byDate.forEach(log => { if (log[field]) seconds += parseTimeToSeconds(String(log[field])); });
+              return formatDurationDisplay(formatSecondsToHMS(seconds));
+            };
+
+            const status = dates.map(d => presentKeys.has(d.key) ? 'PR' : 'AB');
+            const subStatus = dates.map(d => presentKeys.has(d.key) ? '-' : '-');
+            const inTimes = dates.map(d => byDate.get(d.key)?.inTime ? formatTimeDisplay(byDate.get(d.key).inTime) : '-');
+            const outTimes = dates.map(d => byDate.get(d.key)?.outTime ? formatTimeDisplay(byDate.get(d.key).outTime) : '-');
+            const workedHours = dates.map(d => byDate.get(d.key)?.totalHrs ? formatDurationDisplay(byDate.get(d.key).totalHrs) : '-');
+            const overtimeHours = dates.map(d => byDate.get(d.key)?.overtime ? formatDurationDisplay(byDate.get(d.key).overtime) : '-');
+
+            const base = [
+              workerIndex + 1,
+              'Oceans Lifespaces India Private Limited',
+              worker.idNo || '',
+              worker.name || '',
+              contractor,
+              worker.department || '-',
+              worker.designation || '',
+              'Status'
+            ];
+            const totals = [
+              sumDuration('overtime'),
+              presentDays,
+              '', '', '',
+              absentDays,
+              '', '', '', '',
+              presentDays
+            ];
+            add([...base, ...status, ...totals]);
+            add(['', '', '', '', '', '', '', 'Sub Status', ...subStatus, ...Array(11).fill('')]);
+            add(['', '', '', '', '', '', '', 'In', ...inTimes, ...Array(11).fill('')]);
+            add(['', '', '', '', '', '', '', 'Out', ...outTimes, ...Array(11).fill('')]);
+            add(['', '', '', '', '', '', '', 'Worked Hrs', ...workedHours, ...Array(11).fill('')]);
+            add(['', '', '', '', '', '', '', 'Overtime Hrs', ...overtimeHours, ...Array(11).fill('')]);
+            add([]);
+          });
+
+          const sheet = XLSX.utils.aoa_to_sheet(rows);
+          sheet['!cols'] = [
+            { wch: 7 }, { wch: 34 }, { wch: 15 }, { wch: 24 }, { wch: 26 },
+            { wch: 16 }, { wch: 20 }, { wch: 16 },
+            ...dates.map(() => ({ wch: 13 })),
+            { wch: 15 }, ...Array(11).fill({ wch: 11 })
+          ];
+          sheet['!freeze'] = { xSplit: 8, ySplit: 7 };
+          sheet['!autofilter'] = { ref: `A7:${XLSX.utils.encode_col(7 + dates.length + 12)}7` };
+
+          let sheetName = safeSheetName(contractor);
+          let suffix = 2;
+          while (usedSheetNames.has(sheetName)) {
+            const tail = `_${suffix++}`;
+            sheetName = safeSheetName(contractor).slice(0, 31 - tail.length) + tail;
+          }
+          usedSheetNames.add(sheetName);
+          XLSX.utils.book_append_sheet(workbook, sheet, sheetName);
         });
-        downloadCSV('Ocean_Monthly_Worker_Attendance_Summary.csv', summary);
-        showToast('Monthly worker-wise attendance summary exported.', 'success');
+
+        const slug = value => String(value || '').normalize('NFKD')
+          .replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 60) || 'Project';
+        const filename = `Ocean_Monthly_Attendance_${slug(projectLabel)}_${fromText.replace(/[^\d]/g, '-')}_to_${toText.replace(/[^\d]/g, '-')}.xlsx`;
+        XLSX.writeFile(workbook, filename);
+        showToast(`Monthly Excel report downloaded: ${contractors.length} contractor sheet(s).`, 'success');
         return;
       }
+
       if (activeReportTab === 'individual') {
         const worker = getWorkers().find(w => normalizeWorkerId(w.idNo) === normalizeWorkerId(document.getElementById('indiv-rep-worker')?.value || ''));
         const range = reportRange(document.getElementById('indiv-rep-from')?.value, document.getElementById('indiv-rep-to')?.value);
@@ -2865,7 +3018,7 @@
         const rows = [['Worker Name', worker.name], ['ID No', worker.idNo], ['Contractor Agency', worker.vendor], ['From Date', document.getElementById('indiv-rep-from').value], ['To Date', document.getElementById('indiv-rep-to').value], ['Total Calendar Days', range.days], ['Present Days', present], ['Absent Days', range.days - present], [], ['Date','ID No','Worker Name','Contractor Agency','IN-Time','OUT-Time','Total Hrs','Overtime']];
         logs.sort((a, b) => (reportDateKey(a.date) ?? 0) - (reportDateKey(b.date) ?? 0));
         logs.forEach(l => rows.push([formatDateDisplay(l.date), l.idNo, l.workerName, l.vendor, l.inTime, l.outTime, l.totalHrs, l.overtime]));
-        downloadCSV('Ocean_Individual_Worker_Attendance.csv', rows);
+        downloadCSV(`Ocean_Individual_Worker_Attendance_${String(worker.projectName || 'Project').replace(/[^a-z0-9]+/gi, '_')}.csv`, rows);
         showToast('Individual worker attendance report exported.', 'success');
         return;
       }
