@@ -5,7 +5,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <meta name="theme-color" content="#1f4e78" />
-  <title>Ocean Lifespaces | Sub Contract Registration Portal</title>
+  <title>EY-Global_Kochi | Worker Login Portal</title>
 
   <!-- ExcelJS (CDN) - used only for the "Download Excel" button -->
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
@@ -1042,7 +1042,7 @@
 
     <!-- ================= PORTAL HOME ================= -->
     <section class="portal-home" id="portalHome">
-      <h2>Project-wise Worker Reports</h2>
+      <h2>EY-Global_Kochi Login</h2>
       <p>Select a project to view its registered worker list. Reports are view-only.</p>
       <div id="projectTiles" class="project-tile-grid"><div class="project-tile-empty">Loading project list…</div></div>
       <div class="portal-actions">
@@ -1069,7 +1069,7 @@
         <div><h2 id="projectReportTitle">Project Report</h2><p class="muted" id="projectReportCount">Loading…</p></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="secondary" type="button" onclick="projectLogout()">Logout Project</button><button class="secondary" type="button" onclick="backToPortalHome()">&#8592; Back to Projects</button></div>
       </div>
-      <p class="muted">Complete worker details for this assigned project, including DOB, father name, contact numbers, Aadhaar details, address and identity images. Project users can never view records belonging to another project.</p>
+      <p class="muted">Worker registration details for this assigned project, including DOB, contact numbers, designation, contractor, address and available identity images. Aadhaar number is masked for project users. Project users can never view records belonging to another project.</p>
       <div class="project-report-filters" aria-label="Filter this project's workers">
         <input id="projectReportSearch" type="search" placeholder="Search worker name…" aria-label="Search worker name" oninput="filterProjectReport()" />
         <select id="projectReportDesignation" aria-label="Filter by designation" onchange="filterProjectReport()"><option value="">All designations</option></select>
@@ -1083,7 +1083,7 @@
         <span class="muted" id="projectReportFilteredCount">Loading records…</span>
       </div>
       <div class="project-report-table-wrap">
-        <table class="project-report-table"><thead><tr><th>S.No.</th><th>Registration Date</th><th>Project</th><th>Worker Name</th><th>Father Name</th><th>DOB (DD-MM-YYYY)</th><th>Mobile</th><th>Emergency Contact</th><th>Designation</th><th>Supervisor Contact</th><th>Contractor Agency</th><th>State</th><th>Aadhaar Address</th><th>Aadhaar Number</th><th>Aadhaar Front</th><th>Aadhaar Back</th><th>Worker Photo</th><th>Remarks</th></tr></thead><tbody id="projectReportBody"><tr><td colspan="18">Loading records…</td></tr></tbody></table>
+        <table class="project-report-table"><thead><tr><th>S.No.</th><th>Registration Date</th><th>Project</th><th>Worker Name</th><th>Father Name</th><th>DOB (DD-MM-YYYY)</th><th>Mobile</th><th>Emergency Contact</th><th>Designation</th><th>Supervisor Contact</th><th>Contractor Agency</th><th>State</th><th>Aadhaar Address</th><th>Aadhaar Number (masked)</th><th>Aadhaar Front</th><th>Aadhaar Back</th><th>Worker Photo</th><th>Remarks</th></tr></thead><tbody id="projectReportBody"><tr><td colspan="18">Loading records…</td></tr></tbody></table>
       </div>
     </section>
 
@@ -1822,7 +1822,7 @@
       }
       projects.forEach(name => {
         const button = document.createElement('button'); button.type = 'button'; button.className = 'project-tile';
-        button.textContent = name; button.addEventListener('click', () => showProjectLogin(name)); host.appendChild(button);
+        button.textContent = (name.toLowerCase() === 'ey-global kochi' ? 'EY-Global_Kochi' : name); button.addEventListener('click', () => showProjectLogin(name)); host.appendChild(button);
       });
     }
 
@@ -1886,7 +1886,7 @@
       ['portalHome','formPanel','adminLoginPanel','contractorContactsPublicPage','projectReportPage'].forEach(id => byId(id).classList.add('hidden'));
       byId('adminPanel').style.display = 'none';
       byId('projectLoginPanel').classList.remove('hidden');
-      byId('projectLoginTitle').textContent = pendingProjectLoginName + ' — Project Login';
+      byId('projectLoginTitle').textContent = (pendingProjectLoginName.toLowerCase() === 'ey-global kochi' ? 'EY-Global_Kochi' : pendingProjectLoginName) + ' — Project Login';
       byId('projectLoginUsername').value = '';
       byId('projectLoginPassword').value = '';
       byId('projectLoginError').style.display = 'none';
@@ -1928,7 +1928,7 @@
       activeProjectReportName = String(projectName || '').trim();
       projectReportRows = [];
       projectReportFilteredRows = [];
-      byId('projectReportTitle').textContent = activeProjectReportName + ' — Worker Report';
+      byId('projectReportTitle').textContent = (activeProjectReportName.toLowerCase() === 'ey-global kochi' ? 'EY-Global_Kochi' : activeProjectReportName) + ' — Worker Report';
       byId('projectReportCount').textContent = 'Loading records…';
       byId('projectReportFilteredCount').textContent = 'Loading records…';
       byId('projectReportBody').innerHTML = '<tr><td colspan="18">Loading records…</td></tr>';
@@ -3007,7 +3007,7 @@
         '<table id="printWorkersTable"><thead>' +
         '<tr><th>S.No.</th><th>Date</th><th>Project</th><th>Worker Name</th><th>Father Name</th><th>DOB (DD-MM-YYYY)</th><th>Mobile</th>' +
         '<th>Emergency Contact</th><th>Designation</th><th>Supervisor Contact</th><th>Contractor</th><th>State</th>' +
-        '<th>Aadhaar Address</th><th>Aadhaar Number</th><th>Aadhaar Front</th><th>Aadhaar Back</th><th>Worker Photo</th><th>Remarks</th></tr>' +
+        '<th>Aadhaar Address</th><th>Aadhaar Number (masked)</th><th>Aadhaar Front</th><th>Aadhaar Back</th><th>Worker Photo</th><th>Remarks</th></tr>' +
         '</thead><tbody id="printWorkersBody"><tr><td class="no-data" colspan="18">Preparing all worker records and photos…</td></tr></tbody></table></body></html>');
       popup.document.close();
 
