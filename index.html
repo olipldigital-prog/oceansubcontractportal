@@ -909,15 +909,49 @@
     .master-page-heading h2 { margin:0 0 5px; color:#12345a; }
     #masterDataPage { padding:18px 0; }
     @media (max-width:600px) { .header img { width:150px; max-width:70vw; } .master-page-heading { align-items:stretch; flex-direction:column; } }
-    .portal-home { width:min(1180px,calc(100% - 24px)); max-width:none; margin:24px auto; padding:28px; text-align:center; background:#fff; border:1px solid #e2e8f0; border-radius:18px; box-shadow:0 10px 28px rgba(15,23,42,.08); }
+
+    /* Persistent navigation: available from every portal section */
+    #globalBackHomeBtn {
+      position:fixed; right:22px; bottom:20px; z-index:10050;
+      display:none; align-items:center; gap:9px;
+      min-height:48px; padding:12px 20px; border:0; border-radius:999px;
+      background:#1f4e78; color:#fff; font-size:15px; font-weight:700;
+      box-shadow:0 6px 20px rgba(15,35,60,.28); cursor:pointer;
+    }
+    #globalBackHomeBtn:hover { background:#163b5d; transform:translateY(-1px); }
+    #globalBackHomeBtn:focus-visible { outline:3px solid #fbbf24; outline-offset:3px; }
+    @media(max-width:600px) {
+      #globalBackHomeBtn { right:12px; bottom:12px; min-height:44px; padding:10px 16px; font-size:14px; }
+    }
+    .portal-home { width:calc(100% - 32px); max-width:1680px; margin:16px auto 24px; padding:20px clamp(14px,2vw,30px); text-align:center; background:#fff; border:1px solid #e2e8f0; border-radius:18px; box-shadow:0 10px 28px rgba(15,23,42,.08); box-sizing:border-box; }
+    .home-photo-gallery { display:flex; justify-content:center; align-items:center; width:100%; margin:0 auto 20px; }
+    .home-photo { position:relative; width:min(100%,399px); aspect-ratio:399 / 500; height:auto; overflow:hidden; border-radius:13px; background:#fff; box-shadow:0 5px 15px rgba(15,23,42,.13); }
+    .home-photo img { width:100%; height:100%; display:block; object-fit:contain; transition:none; }
+    .home-photo:hover img { transform:scale(1.045); }
+    .home-photo:after { content:""; position:absolute; inset:45% 0 0; background:linear-gradient(transparent,rgba(8,25,45,.72)); pointer-events:none; }
+    .home-photo span { position:absolute; z-index:1; left:14px; bottom:12px; color:#fff; font-size:clamp(12px,1.2vw,15px); font-weight:700; text-shadow:0 1px 4px #14283a; }
+    .home-welcome { margin:0 0 16px; color:#36536f; font-size:clamp(13px,1.25vw,16px); letter-spacing:.2px; }
+    .portal-home-layout { grid-template-columns:minmax(300px,1.15fr) minmax(260px,1fr) minmax(240px,.9fr); gap:18px; }
+    .portal-zone { min-height:205px; }
+    .container:has(#portalHome:not(.hidden)) { width:100%; max-width:none; margin:0 auto; padding:0 8px; box-sizing:border-box; }
+    @media (min-width:1100px) { .header { margin:8px; min-height:94px; } }
+    .portal-zone-projects .project-tile-grid { grid-template-columns:repeat(auto-fit,minmax(110px,1fr)); }
+    .project-tile { min-height:76px; }
+    .portal-zone-gate { background:linear-gradient(145deg,#f7fbff,#edf5fb); }
+    .portal-zone-admin { background:linear-gradient(145deg,#fbfcff,#f3f5fa); }
     .portal-home h2 { margin:0 0 8px; color:#12345a; }
-    .portal-home p { color:#64748b; margin:0 0 22px; }
-    .project-tile-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:34px 7%; padding:10px 2% 26px; }
+    .portal-home p { color:#64748b; margin:0 0 18px; }
+    .portal-home-layout { display:grid; grid-template-columns:minmax(280px,1.15fr) minmax(240px,1fr) minmax(230px,.9fr); gap:22px; align-items:stretch; text-align:center; }
+    .portal-zone { min-width:0; padding:18px; border:1px solid #e1e7ef; border-radius:14px; background:#fbfdff; display:flex; flex-direction:column; justify-content:center; }
+    .portal-zone h3 { margin:0 0 8px; color:#24496f; font-size:17px; }
+    .portal-zone .zone-hint { font-size:12px; color:#64748b; margin:0 0 12px; }
+    .project-tile-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; padding:8px 0 0; }
     .project-tile { min-height:84px; padding:16px 12px; border:2px solid #092f40; border-radius:16px; background:#176783; color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; font-family:Georgia,serif; font-size:18px; font-weight:600; overflow-wrap:anywhere; }
     .project-tile:hover { background:#12546d; transform:translateY(-2px); box-shadow:0 8px 18px rgba(15,23,42,.16); }
     .project-tile-empty { color:#64748b; padding:24px; grid-column:1/-1; border:1px dashed #cbd5e1; border-radius:12px; }
-    .portal-actions { display:flex; justify-content:center; gap:12px; flex-wrap:wrap; border-top:1px solid #e2e8f0; padding-top:20px; }
-    .portal-actions button { min-width:170px; }
+    .portal-actions { display:flex; flex-direction:column; justify-content:center; gap:12px; width:100%; }
+    .portal-actions button { width:100%; min-height:48px; }
+    .gate-entry-main { width:100%; min-height:100px; padding:20px 14px; font-size:18px; }
     .portal-choice.gate { background:#1f4e78; color:#fff; }
     .portal-choice.admin { background:#f5f3ff; border:1px solid #ddd6fe; color:#12345a; }
     .project-login-card { width:min(460px,calc(100% - 24px)); margin:30px auto; padding:24px; background:#fff; border:1px solid #dce3eb; border-radius:14px; box-shadow:0 8px 24px rgba(15,23,42,.08); }
@@ -942,8 +976,9 @@
     .project-report-filter-actions { display:flex; gap:8px; flex-wrap:wrap; margin:0 0 12px; align-items:center; justify-content:space-between; }
     .project-report-filter-actions .muted { margin:0; }
     @media (max-width:1000px) { .project-report-filters { grid-template-columns:repeat(3,minmax(0,1fr)); } }
-    @media (max-width:700px) { .project-report-filters { grid-template-columns:repeat(2,minmax(0,1fr)); } .project-tile-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; padding:8px 0 20px; } .portal-home { margin:14px auto; padding:18px; } .project-tile { min-height:74px; font-size:15px; } .project-report-page { padding:14px; } }
-    @media (max-width:420px) { .project-report-filters { grid-template-columns:1fr; } }
+    @media (max-width:900px) { .portal-home-layout { grid-template-columns:1fr 1fr; } .portal-zone-projects { grid-column:1/-1; } }
+    @media (max-width:700px) { .home-photo { width:min(100%,320px); } .project-report-filters { grid-template-columns:repeat(2,minmax(0,1fr)); } .portal-home-layout { grid-template-columns:1fr; } .portal-zone-projects { grid-column:auto; } .project-tile-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; padding:8px 0 0; } .portal-home { margin:14px auto; padding:16px; } .portal-zone { padding:14px; } .project-tile { min-height:68px; font-size:15px; } .project-report-page { padding:14px; } }
+    @media (max-width:420px) { .home-photo { width:min(100%,280px); } .project-report-filters { grid-template-columns:1fr; } }
     @media (max-width:420px) { .project-tile-grid { grid-template-columns:1fr; } }
 
   
@@ -1024,6 +1059,63 @@
   }
 }
 
+
+/* FULL-WIDTH CONTRACTOR CONTACT DIRECTORY */
+@media screen {
+  .container:has(#contractorContactsPublicPage:not(.hidden)) {
+    width:100% !important;
+    max-width:none !important;
+    margin:0 !important;
+    padding:10px 12px !important;
+    box-sizing:border-box !important;
+  }
+  #contractorContactsPublicPage {
+    display:block;
+    width:100% !important;
+    max-width:none !important;
+    min-height:calc(100vh - 20px);
+    margin:0 !important;
+    padding:20px clamp(14px,1.6vw,30px) !important;
+    box-sizing:border-box;
+    border-radius:8px;
+  }
+  #contractorContactsPublicPage .contractor-contact-table-wrap {
+    width:100%;
+    max-width:100%;
+    overflow:auto;
+    max-height:calc(100vh - 185px);
+    min-height:calc(100vh - 220px);
+  }
+  #contractorContactsPublicPage .contractor-contact-table {
+    width:100%;
+    min-width:1400px;
+    border-collapse:collapse;
+  }
+  #contractorContactsPublicPage .contractor-contact-table th,
+  #contractorContactsPublicPage .contractor-contact-table td {
+    white-space:nowrap;
+    padding:12px 14px;
+    font-size:14px;
+  }
+  #contractorContactsPublicPage .section-title { font-size:18px; text-align:left; }
+  #contractorContactsPublicPage .contractor-contact-filters {
+    display:grid; grid-template-columns:minmax(220px, 1fr) minmax(280px, 2fr) auto;
+    align-items:end; gap:12px; margin:14px 0 8px; padding:14px;
+    background:#f5f8fc; border:1px solid #dce5ef; border-radius:10px;
+  }
+  #contractorContactsPublicPage .contractor-contact-filters .form-group { margin:0; }
+  #contractorContactsPublicPage .contractor-contact-filters input,
+  #contractorContactsPublicPage .contractor-contact-filters select { width:100%; min-height:42px; box-sizing:border-box; }
+}
+@media screen and (orientation:landscape) and (min-width:1100px) {
+  #contractorContactsPublicPage .contractor-contact-table-wrap { max-height:calc(100vh - 190px); }
+}
+@media (max-width:700px) {
+  #contractorContactsPublicPage { padding:14px !important; }
+  #contractorContactsPublicPage .contractor-contact-table-wrap { max-height:calc(100vh - 300px); }
+  #contractorContactsPublicPage .contractor-contact-filters { grid-template-columns:1fr; }
+}
+
 </style>
 </head>
 
@@ -1038,18 +1130,35 @@
     </div>
   </header>
 
+
+  <button id="globalBackHomeBtn" type="button" onclick="backToPortalHome()" aria-label="Return to portal home">
+    <span aria-hidden="true">&#8592;</span> Back to Home
+  </button>
+
   <main class="container">
 
     <!-- ================= PORTAL HOME ================= -->
     <section class="portal-home" id="portalHome">
-      <h2>EY-Global_Kochi Login</h2>
-      <p>Select a project to view its registered worker list. Reports are view-only.</p>
-      <div id="projectTiles" class="project-tile-grid"><div class="project-tile-empty">Loading project list…</div></div>
-      <div class="portal-actions">
-        <button class="primary" type="button" onclick="openGateEntry()">Gate Entry — Common Registration</button>
-        <button class="secondary" type="button" onclick="showAdminLogin('projects')">Add New Project</button>
-        <button class="secondary" type="button" onclick="openContractorContacts()">Contractor Contact Details</button>
-        <button class="purple" type="button" onclick="showAdminLogin()">Admin Login</button>
+      <p class="home-welcome">Building quality spaces through teamwork, commitment and excellence.</p>
+      <div class="portal-home-layout">
+        <section class="portal-zone portal-zone-projects" aria-label="Project login panel">
+          <h2>Project Login</h2>
+          <p class="zone-hint">Select a project to view its registered worker list. Reports are view-only.</p>
+          <div id="projectTiles" class="project-tile-grid"><div class="project-tile-empty">Loading project list…</div></div>
+        </section>
+        <section class="portal-zone portal-zone-gate" aria-label="Common registration">
+          <h3>Common Registration</h3>
+          <p class="zone-hint">Register workers for gate entry.</p>
+          <button class="primary gate-entry-main" type="button" onclick="openGateEntry()">Gate Entry — Common Registration</button>
+        </section>
+        <section class="portal-zone portal-zone-admin" aria-label="Portal administration">
+          <h3>Other Options</h3>
+          <div class="portal-actions">
+            <button class="secondary" type="button" onclick="showAdminLogin('projects')">Add New Project</button>
+            <button class="secondary" type="button" onclick="openContractorContacts()">Contractor Contact Details</button>
+            <button class="purple" type="button" onclick="showAdminLogin()">Admin Login</button>
+          </div>
+        </section>
       </div>
     </section>
 
@@ -1102,11 +1211,7 @@
       </div>
 
       <form id="workerForm" novalidate>
-        <div class="security">
-          <img alt="Security" onerror="this.style.display='none'" src="sec.jpg" />
-        </div>
-
-        <div class="form-group">
+<div class="form-group">
           <label for="project">Name Of The Project <span class="required">*</span></label>
           <select id="project" required>
             <option value="">Choose</option>
@@ -1272,14 +1377,19 @@
 
       <div aria-live="polite" class="message" id="message" role="status"></div>
       <div class="company-footer">
-        <img alt="Company anniversary" onerror="this.style.display='none'" src="30 yrs.jpg" />
-      </div>
+</div>
     </section>
 
     <!-- ================= PUBLIC CONTRACTOR CONTACT DIRECTORY ================= -->
     <section class="card hidden" id="contractorContactsPublicPage">
       <div class="section-title">Contractor Contact Details</div>
       <p class="muted">Contact directory for contractor agencies and their supervisors.</p>
+      <div class="contractor-contact-filters" role="search" aria-label="Filter contractor contacts">
+        <div class="form-group"><label for="publicContactProjectFilter">Filter by Project</label><select id="publicContactProjectFilter" onchange="filterPublicContractorContacts()"><option value="">All Projects</option></select></div>
+        <div class="form-group"><label for="publicContactSearch">Search contacts</label><input id="publicContactSearch" type="search" placeholder="Search agency, manager, location, phone…" oninput="filterPublicContractorContacts()" /></div>
+        <button class="secondary" type="button" onclick="resetPublicContractorContactFilters()">Clear Filters</button>
+      </div>
+      <div class="muted" id="publicContactResultCount" aria-live="polite" style="margin:8px 0 12px">Loading contacts…</div>
       <div class="contractor-contact-table-wrap">
         <table class="contractor-contact-table">
           <thead><tr><th>S.No.</th><th>Project Name</th><th>Location</th><th>Contractor Agency Name</th><th>Contractor / Manager Name</th><th>Contact No.</th><th>Supervisor Name</th><th>Contact Number</th><th>Date of Entry</th><th>Exit Date</th></tr></thead>
@@ -1697,6 +1807,7 @@
   </div>
 
   <div aria-live="polite" class="toast-region" id="toastRegion"></div>
+
   <script>
     'use strict';
 
@@ -2166,14 +2277,47 @@
       window.scrollTo({top:0,behavior:'smooth'});
     }
 
+    let publicContractorContactsCache = [];
+
     async function loadPublicContractorContacts() {
       const body = byId('publicContractorContactsBody');
       body.innerHTML = '<tr><td colspan="10">Loading contact details…</td></tr>';
       try {
-        const rows = await getContractorContacts(true);
-        if (!rows.length) { body.innerHTML = '<tr><td colspan="10">No contractor contact details available.</td></tr>'; return; }
-        body.innerHTML = rows.map((r,i) => `<tr><td>${i+1}</td><td>${escapeContactHtml(r.projectName || '')}</td><td>${escapeContactHtml(r.location || '')}</td><td>${escapeContactHtml(r.agency)}</td><td>${escapeContactHtml(r.managerName)}</td><td>${escapeContactHtml(r.managerPhone)}</td><td>${escapeContactHtml(r.supervisorName)}</td><td>${escapeContactHtml(r.supervisorPhone)}</td><td>${escapeContactHtml(r.entryDate || '')}</td><td>${escapeContactHtml(r.exitDate || '')}</td></tr>`).join('');
-      } catch (err) { body.innerHTML = `<tr><td colspan="10">${escapeContactHtml(err.message || 'Unable to load contacts.')}</td></tr>`; }
+        publicContractorContactsCache = await getContractorContacts(true);
+        const projectSelect = byId('publicContactProjectFilter');
+        const previousProject = projectSelect.value;
+        const projects = [...new Set(publicContractorContactsCache.map(r => String(r.projectName || '').trim()).filter(Boolean))].sort((a,b) => a.localeCompare(b));
+        projectSelect.innerHTML = '<option value="">All Projects</option>' + projects.map(project => `<option value="${escapeContactHtml(project)}">${escapeContactHtml(project)}</option>`).join('');
+        if (projects.includes(previousProject)) projectSelect.value = previousProject;
+        filterPublicContractorContacts();
+      } catch (err) {
+        body.innerHTML = `<tr><td colspan="10">${escapeContactHtml(err.message || 'Unable to load contacts.')}</td></tr>`;
+        byId('publicContactResultCount').textContent = 'Unable to load contacts.';
+      }
+    }
+
+    function filterPublicContractorContacts() {
+      const body = byId('publicContractorContactsBody');
+      const selectedProject = (byId('publicContactProjectFilter')?.value || '').trim().toLowerCase();
+      const query = (byId('publicContactSearch')?.value || '').trim().toLowerCase();
+      const filtered = publicContractorContactsCache.filter(r => {
+        const project = String(r.projectName || '').trim().toLowerCase();
+        const matchesProject = !selectedProject || project === selectedProject;
+        const searchable = [r.projectName,r.location,r.agency,r.managerName,r.managerPhone,r.supervisorName,r.supervisorPhone,r.entryDate,r.exitDate].join(' ').toLowerCase();
+        return matchesProject && (!query || searchable.includes(query));
+      });
+      byId('publicContactResultCount').textContent = `Showing ${filtered.length} of ${publicContractorContactsCache.length} contractor contact(s)`;
+      if (!filtered.length) {
+        body.innerHTML = `<tr><td colspan="10">${publicContractorContactsCache.length ? 'No matching contractor contacts found.' : 'No contractor contact details available.'}</td></tr>`;
+        return;
+      }
+      body.innerHTML = filtered.map((r,i) => `<tr><td>${i+1}</td><td>${escapeContactHtml(r.projectName || '')}</td><td>${escapeContactHtml(r.location || '')}</td><td>${escapeContactHtml(r.agency)}</td><td>${escapeContactHtml(r.managerName)}</td><td>${escapeContactHtml(r.managerPhone)}</td><td>${escapeContactHtml(r.supervisorName)}</td><td>${escapeContactHtml(r.supervisorPhone)}</td><td>${escapeContactHtml(r.entryDate || '')}</td><td>${escapeContactHtml(r.exitDate || '')}</td></tr>`).join('');
+    }
+
+    function resetPublicContractorContactFilters() {
+      byId('publicContactProjectFilter').value = '';
+      byId('publicContactSearch').value = '';
+      filterPublicContractorContacts();
     }
 
     async function loadAdminContractorContacts() {
@@ -3318,6 +3462,17 @@
       if (event.key === 'Escape') { closeCamera(); closeImageViewer(); closeEditModal(); }
     });
     window.addEventListener('beforeunload', closeCamera);
+
+    // Keep a universal Back to Home control visible on every non-home view,
+    // including nested admin pages and the contractor directory.
+    (function installGlobalHomeNavigation() {
+      const home = document.getElementById('portalHome');
+      const button = document.getElementById('globalBackHomeBtn');
+      if (!home || !button) return;
+      const sync = () => { button.style.display = home.classList.contains('hidden') ? 'inline-flex' : 'none'; };
+      sync();
+      new MutationObserver(sync).observe(home, { attributes:true, attributeFilter:['class'] });
+    })();
     loadMasterData();
   </script>
 </body>
