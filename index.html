@@ -920,6 +920,16 @@
     .portal-actions button { min-width:170px; }
     .portal-choice.gate { background:#1f4e78; color:#fff; }
     .portal-choice.admin { background:#f5f3ff; border:1px solid #ddd6fe; color:#12345a; }
+    .project-login-card { width:min(460px,calc(100% - 24px)); margin:30px auto; padding:24px; background:#fff; border:1px solid #dce3eb; border-radius:14px; box-shadow:0 8px 24px rgba(15,23,42,.08); }
+    .project-login-card h2 { margin-top:0; color:#12345a; }
+    .project-login-card .form-group { margin:14px 0; }
+    .project-user-grid { display:grid; grid-template-columns:repeat(4,minmax(150px,1fr)); gap:12px; align-items:end; }
+    .project-user-list { width:100%; overflow:auto; margin-top:14px; }
+    .project-user-list table { width:100%; border-collapse:collapse; min-width:600px; }
+    .project-user-list th,.project-user-list td { border:1px solid #dce3eb; padding:9px; text-align:left; font-size:13px; }
+    .project-user-list th { background:#1f4e78; color:#fff; }
+    @media(max-width:800px){.project-user-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+    @media(max-width:520px){.project-user-grid{grid-template-columns:1fr;}}
     .project-report-page { width:min(1400px,calc(100% - 24px)); margin:22px auto; padding:22px; background:#fff; border:1px solid #e2e8f0; border-radius:14px; box-shadow:0 8px 24px rgba(15,23,42,.06); }
     .project-report-head { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:18px; }
     .project-report-head h2 { margin:0; color:#12345a; }
@@ -927,7 +937,13 @@
     .project-report-table { width:100%; border-collapse:collapse; min-width:760px; }
     .project-report-table th,.project-report-table td { border:1px solid #dce3eb; padding:10px; text-align:left; font-size:13px; }
     .project-report-table th { background:#1f4e78; color:#fff; }
-    @media (max-width:700px) { .project-tile-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; padding:8px 0 20px; } .portal-home { margin:14px auto; padding:18px; } .project-tile { min-height:74px; font-size:15px; } .project-report-page { padding:14px; } }
+    .project-report-filters { display:grid; grid-template-columns: minmax(220px,2fr) repeat(3,minmax(150px,1fr)) repeat(2,minmax(145px,1fr)); gap:10px; margin:14px 0; align-items:end; }
+    .project-report-filters input,.project-report-filters select { width:100%; min-width:0; padding:10px 11px; border:1px solid #cbd5e1; border-radius:8px; background:#fff; color:#1e293b; }
+    .project-report-filter-actions { display:flex; gap:8px; flex-wrap:wrap; margin:0 0 12px; align-items:center; justify-content:space-between; }
+    .project-report-filter-actions .muted { margin:0; }
+    @media (max-width:1000px) { .project-report-filters { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+    @media (max-width:700px) { .project-report-filters { grid-template-columns:repeat(2,minmax(0,1fr)); } .project-tile-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; padding:8px 0 20px; } .portal-home { margin:14px auto; padding:18px; } .project-tile { min-height:74px; font-size:15px; } .project-report-page { padding:14px; } }
+    @media (max-width:420px) { .project-report-filters { grid-template-columns:1fr; } }
     @media (max-width:420px) { .project-tile-grid { grid-template-columns:1fr; } }
 
   
@@ -972,13 +988,35 @@
       </div>
     </section>
 
+    <!-- ================= PROJECT ACCOUNT LOGIN ================= -->
+    <section class="project-login-card hidden" id="projectLoginPanel">
+      <h2 id="projectLoginTitle">Project Login</h2>
+      <p class="muted">Sign in with the username and password issued by the administrator. This account can view only its assigned project report.</p>
+      <div class="form-group"><label for="projectLoginUsername">Project User ID</label><input id="projectLoginUsername" autocomplete="username" required /></div>
+      <div class="form-group"><label for="projectLoginPassword">Password</label><input id="projectLoginPassword" type="password" autocomplete="current-password" required /></div>
+      <p class="login-error" id="projectLoginError" role="alert" style="display:none"></p>
+      <div class="admin-login-buttons"><button class="primary" id="projectLoginSubmit" type="button" onclick="submitProjectLogin()">Login to Project Report</button><button class="secondary" type="button" onclick="backToPortalHome()">Back</button></div>
+    </section>
+
     <!-- ================= PUBLIC PROJECT REPORT ================= -->
     <section class="project-report-page hidden" id="projectReportPage">
       <div class="project-report-head">
         <div><h2 id="projectReportTitle">Project Report</h2><p class="muted" id="projectReportCount">Loading…</p></div>
-        <button class="secondary" type="button" onclick="backToPortalHome()">&#8592; Back to Projects</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="secondary" type="button" onclick="projectLogout()">Logout Project</button><button class="secondary" type="button" onclick="backToPortalHome()">&#8592; Back to Projects</button></div>
       </div>
       <p class="muted">View-only project summary. Personal identity numbers, addresses, contact details and document images are not displayed here.</p>
+      <div class="project-report-filters" aria-label="Filter this project's workers">
+        <input id="projectReportSearch" type="search" placeholder="Search worker name…" aria-label="Search worker name" oninput="filterProjectReport()" />
+        <select id="projectReportDesignation" aria-label="Filter by designation" onchange="filterProjectReport()"><option value="">All designations</option></select>
+        <select id="projectReportContractor" aria-label="Filter by contractor" onchange="filterProjectReport()"><option value="">All contractors</option></select>
+        <select id="projectReportState" aria-label="Filter by state" onchange="filterProjectReport()"><option value="">All states</option></select>
+        <input id="projectReportDateFrom" type="date" aria-label="Registration date from" title="Registration date from" onchange="filterProjectReport()" />
+        <input id="projectReportDateTo" type="date" aria-label="Registration date to" title="Registration date to" onchange="filterProjectReport()" />
+      </div>
+      <div class="project-report-filter-actions">
+        <button class="secondary" type="button" onclick="resetProjectReportFilters()">Reset Filters</button>
+        <span class="muted" id="projectReportFilteredCount">Loading records…</span>
+      </div>
       <div class="project-report-table-wrap">
         <table class="project-report-table"><thead><tr><th>S.No.</th><th>Registration Date</th><th>Project</th><th>Worker Name</th><th>Designation</th><th>Contractor Agency</th><th>State</th></tr></thead><tbody id="projectReportBody"><tr><td colspan="7">Loading records…</td></tr></tbody></table>
       </div>
@@ -1309,6 +1347,19 @@
           </div>
         </div>
       </section>
+      <section class="mini-card" aria-label="Manage project user logins" style="margin-top:18px">
+        <h3>Project User ID &amp; Password Management</h3>
+        <p class="muted">Create one project login per project. Project users can view only their assigned project report. Only the administrator can add, edit, deactivate or delete these accounts and access full worker records.</p>
+        <form id="projectUserForm" class="project-user-grid">
+          <div class="form-group"><label for="projectUserProject">Project</label><select id="projectUserProject" required><option value="">Select project</option></select></div>
+          <div class="form-group"><label for="projectUserUsername">User ID</label><input id="projectUserUsername" maxlength="40" pattern="[A-Za-z0-9._-]{3,40}" required placeholder="e.g. eykochi" /></div>
+          <div class="form-group"><label for="projectUserPassword">Password</label><input id="projectUserPassword" type="password" minlength="10" maxlength="128" placeholder="At least 10 characters; leave blank to keep current" /></div>
+          <div class="form-group"><label for="projectUserStatus">Status</label><select id="projectUserStatus"><option value="ACTIVE">Active</option><option value="INACTIVE">Inactive</option></select></div>
+          <div><button class="primary" id="projectUserSaveButton" type="submit">Create Project Login</button> <button class="secondary hidden" id="projectUserCancelButton" type="button" onclick="resetProjectUserForm()">Cancel</button></div>
+        </form>
+        <div class="project-user-list"><table><thead><tr><th>S.No.</th><th>Project</th><th>User ID</th><th>Status</th><th>Created</th><th>Action</th></tr></thead><tbody id="projectUsersBody"><tr><td colspan="6">Loading project accounts…</td></tr></tbody></table></div>
+      </section>
+
       <section class="mini-card" aria-label="Change administrator password" style="margin-top:18px">
         <h3>Change Admin Password</h3>
         <p class="muted">Your password is verified and updated securely in Google Apps Script settings.</p>
@@ -1580,6 +1631,12 @@
     let adminToken = '';
     let masterData = [];
     let contractorContactsCache = [];
+    let projectReportRows = [];
+    let activeProjectReportName = '';
+    let pendingProjectLoginName = '';
+    let projectSessionToken = '';
+    let projectUsersCache = [];
+    let editingProjectUsername = '';
 
     async function api(action, payload) {
       if (!WEB_APP_URL || WEB_APP_URL.indexOf('PASTE_') === 0) {
@@ -1689,7 +1746,7 @@
       }
       projects.forEach(name => {
         const button = document.createElement('button'); button.type = 'button'; button.className = 'project-tile';
-        button.textContent = name; button.addEventListener('click', () => openProjectReport(name)); host.appendChild(button);
+        button.textContent = name; button.addEventListener('click', () => showProjectLogin(name)); host.appendChild(button);
       });
     }
 
@@ -1747,29 +1804,137 @@
       return result.workers;
     }
 
-    async function openProjectReport(projectName) {
-      ['portalHome','formPanel','adminLoginPanel','contractorContactsPublicPage'].forEach(id => byId(id).classList.add('hidden'));
+    function showProjectLogin(projectName) {
+      pendingProjectLoginName = String(projectName || '').trim();
+      projectSessionToken = '';
+      ['portalHome','formPanel','adminLoginPanel','contractorContactsPublicPage','projectReportPage'].forEach(id => byId(id).classList.add('hidden'));
+      byId('adminPanel').style.display = 'none';
+      byId('projectLoginPanel').classList.remove('hidden');
+      byId('projectLoginTitle').textContent = pendingProjectLoginName + ' — Project Login';
+      byId('projectLoginUsername').value = '';
+      byId('projectLoginPassword').value = '';
+      byId('projectLoginError').style.display = 'none';
+      window.scrollTo({top:0,behavior:'smooth'});
+      byId('projectLoginUsername').focus();
+    }
+
+    async function submitProjectLogin() {
+      const username = byId('projectLoginUsername').value.trim();
+      const password = byId('projectLoginPassword').value;
+      const btn = byId('projectLoginSubmit');
+      byId('projectLoginError').style.display = 'none';
+      if (!username || !password) { byId('projectLoginError').textContent = 'Enter project user ID and password.'; byId('projectLoginError').style.display = 'block'; return; }
+      setBusy(btn,true,'Signing in…');
+      try {
+        const result = await api('projectLogin',{project:pendingProjectLoginName,username,password});
+        projectSessionToken = result.token;
+        byId('projectLoginPassword').value = '';
+        byId('projectLoginPanel').classList.add('hidden');
+        await openProjectReport(pendingProjectLoginName, projectSessionToken);
+      } catch(err) {
+        byId('projectLoginError').textContent = err.message || 'Project login failed.';
+        byId('projectLoginError').style.display = 'block';
+        byId('projectLoginPassword').value = '';
+      } finally { setBusy(btn,false); }
+    }
+
+    function projectLogout() {
+      projectSessionToken = '';
+      projectReportRows = [];
+      backToPortalHome();
+    }
+
+    async function openProjectReport(projectName, sessionToken) {
+      ['portalHome','formPanel','adminLoginPanel','contractorContactsPublicPage','projectLoginPanel'].forEach(id => byId(id).classList.add('hidden'));
       byId('adminPanel').style.display = 'none';
       byId('projectReportPage').classList.remove('hidden');
-      byId('projectReportTitle').textContent = projectName + ' — Worker Report';
+      activeProjectReportName = String(projectName || '').trim();
+      projectReportRows = [];
+      byId('projectReportTitle').textContent = activeProjectReportName + ' — Worker Report';
       byId('projectReportCount').textContent = 'Loading records…';
+      byId('projectReportFilteredCount').textContent = 'Loading records…';
       byId('projectReportBody').innerHTML = '<tr><td colspan="7">Loading records…</td></tr>';
+      resetProjectReportFilterInputs();
       window.scrollTo({top:0,behavior:'smooth'});
       try {
-        const result = await api('getPublicProjectReport', {project:projectName});
-        const rows = result.workers || [];
-        byId('projectReportCount').textContent = rows.length + ' registered worker' + (rows.length === 1 ? '' : 's');
-        if (!rows.length) { byId('projectReportBody').innerHTML = '<tr><td colspan="7">No worker registrations found for this project.</td></tr>'; return; }
-        byId('projectReportBody').innerHTML = rows.map((r,i) => {
-          const rawDate = r.date || '';
-          const d = rawDate ? new Date(rawDate) : null;
-          const dateText = d && !isNaN(d.getTime()) ? d.toLocaleString('en-IN') : escapeContactHtml(rawDate);
-          return `<tr><td>${i+1}</td><td>${dateText}</td><td>${escapeContactHtml(r.project || '')}</td><td>${escapeContactHtml(r.employeeName || '')}</td><td>${escapeContactHtml(r.designation || '')}</td><td>${escapeContactHtml(r.contractorAgency || '')}</td><td>${escapeContactHtml(r.state || '')}</td></tr>`;
-        }).join('');
+        const result = await api('getProjectReport', {project:activeProjectReportName, projectToken:sessionToken || projectSessionToken});
+        projectReportRows = result.workers || [];
+        byId('projectReportCount').textContent = projectReportRows.length + ' registered worker' + (projectReportRows.length === 1 ? '' : 's');
+        populateProjectReportFilters();
+        filterProjectReport();
       } catch (err) {
         byId('projectReportCount').textContent = 'Unable to load report';
+        byId('projectReportFilteredCount').textContent = '';
         byId('projectReportBody').innerHTML = `<tr><td colspan="7">${escapeContactHtml(err.message || 'Unable to load project report.')}</td></tr>`;
       }
+    }
+
+    function resetProjectReportFilterInputs() {
+      ['projectReportSearch','projectReportDateFrom','projectReportDateTo'].forEach(id => { if (byId(id)) byId(id).value = ''; });
+      ['projectReportDesignation','projectReportContractor','projectReportState'].forEach(id => {
+        const el = byId(id); if (el) el.innerHTML = `<option value="">${id === 'projectReportDesignation' ? 'All designations' : id === 'projectReportContractor' ? 'All contractors' : 'All states'}</option>`;
+      });
+    }
+
+    function populateProjectReportFilters() {
+      const fields = [
+        ['projectReportDesignation','designation','All designations'],
+        ['projectReportContractor','contractorAgency','All contractors'],
+        ['projectReportState','state','All states']
+      ];
+      fields.forEach(([id,key,label]) => {
+        const select = byId(id), previous = select.value;
+        const values = [...new Set(projectReportRows.map(r => String(r[key] || '').trim()).filter(Boolean))]
+          .sort((a,b) => a.localeCompare(b, undefined, {sensitivity:'base',numeric:true}));
+        select.innerHTML = `<option value="">${label}</option>` + values.map(v => `<option value="${escapeContactHtml(v)}">${escapeContactHtml(v)}</option>`).join('');
+        if (values.includes(previous)) select.value = previous;
+      });
+    }
+
+    function projectReportDateValue(value) {
+      if (!value) return null;
+      const d = new Date(value);
+      if (!isNaN(d.getTime())) return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      const m = String(value).match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{2,4})/);
+      if (m) { let year = Number(m[3]); if (year < 100) year += 2000; return new Date(year, Number(m[2])-1, Number(m[1])); }
+      return null;
+    }
+
+    function filterProjectReport() {
+      const search = (byId('projectReportSearch').value || '').trim().toLowerCase();
+      const designation = byId('projectReportDesignation').value;
+      const contractor = byId('projectReportContractor').value;
+      const state = byId('projectReportState').value;
+      const from = byId('projectReportDateFrom').value ? new Date(byId('projectReportDateFrom').value + 'T00:00:00') : null;
+      const to = byId('projectReportDateTo').value ? new Date(byId('projectReportDateTo').value + 'T23:59:59') : null;
+      const filtered = projectReportRows.filter(r => {
+        const name = String(r.employeeName || '').toLowerCase();
+        if (search && !name.includes(search)) return false;
+        if (designation && String(r.designation || '') !== designation) return false;
+        if (contractor && String(r.contractorAgency || '') !== contractor) return false;
+        if (state && String(r.state || '') !== state) return false;
+        const date = projectReportDateValue(r.date);
+        if (from && (!date || date < from)) return false;
+        if (to && (!date || date > to)) return false;
+        return true;
+      });
+      byId('projectReportFilteredCount').textContent = `Showing ${filtered.length} of ${projectReportRows.length} workers`;
+      if (!filtered.length) {
+        byId('projectReportBody').innerHTML = '<tr><td colspan="7">No workers match the selected search or filters.</td></tr>';
+        return;
+      }
+      byId('projectReportBody').innerHTML = filtered.map((r,i) => {
+        const rawDate = r.date || '';
+        const d = rawDate ? new Date(rawDate) : null;
+        const dateText = d && !isNaN(d.getTime()) ? d.toLocaleString('en-IN') : escapeContactHtml(rawDate);
+        return `<tr><td>${i+1}</td><td>${dateText}</td><td>${escapeContactHtml(r.project || activeProjectReportName)}</td><td>${escapeContactHtml(r.employeeName || '')}</td><td>${escapeContactHtml(r.designation || '')}</td><td>${escapeContactHtml(r.contractorAgency || '')}</td><td>${escapeContactHtml(r.state || '')}</td></tr>`;
+      }).join('');
+    }
+
+    function resetProjectReportFilters() {
+      resetProjectReportFilterInputs();
+      populateProjectReportFilters();
+      filterProjectReport();
     }
 
     async function getContractorContacts(publicOnly) {
@@ -2141,12 +2306,70 @@
        7. ADMIN LOGIN / LOGOUT
        ===================================================================== */
 
+    async function loadProjectUsers() {
+      try {
+        const result = await api('getProjectUsers');
+        projectUsersCache = result.users || [];
+        const select = byId('projectUserProject');
+        if (select) {
+          const current = select.value;
+          const projects = masterData.filter(x => x.type === 'PROJECT' && String(x.status || 'ACTIVE').toUpperCase() === 'ACTIVE').map(x => x.name).sort((a,b)=>a.localeCompare(b));
+          select.innerHTML = '<option value="">Select project</option>' + projects.map(x=>`<option value="${escapeContactHtml(x)}">${escapeContactHtml(x)}</option>`).join('');
+          if (projects.includes(current)) select.value = current;
+        }
+        renderProjectUsers();
+      } catch(err) { const body=byId('projectUsersBody'); if(body) body.innerHTML=`<tr><td colspan="6">${escapeContactHtml(err.message || 'Unable to load project accounts.')}</td></tr>`; }
+    }
+
+    function renderProjectUsers() {
+      const body = byId('projectUsersBody'); if (!body) return;
+      if (!projectUsersCache.length) { body.innerHTML='<tr><td colspan="6">No project logins created yet.</td></tr>'; return; }
+      body.innerHTML = projectUsersCache.map((u,i)=>`<tr><td>${i+1}</td><td>${escapeContactHtml(u.project)}</td><td>${escapeContactHtml(u.username)}</td><td>${escapeContactHtml(u.status)}</td><td>${escapeContactHtml(u.createdAt ? new Date(u.createdAt).toLocaleDateString('en-IN') : '')}</td><td><button class="secondary" type="button" onclick="editProjectUser('${u.username}')">Edit</button> <button class="logout-btn" type="button" onclick="removeProjectUser('${u.username}')">Delete</button></td></tr>`).join('');
+    }
+
+    function editProjectUser(username) {
+      const user = projectUsersCache.find(x=>x.username===username); if(!user) return;
+      editingProjectUsername = username;
+      byId('projectUserProject').value = user.project;
+      byId('projectUserUsername').value = user.username;
+      byId('projectUserPassword').value = '';
+      byId('projectUserPassword').required = false;
+      byId('projectUserStatus').value = user.status;
+      byId('projectUserSaveButton').textContent = 'Save Project Login';
+      byId('projectUserCancelButton').classList.remove('hidden');
+      byId('projectUserPassword').placeholder = 'Leave blank to keep current password';
+    }
+
+    function resetProjectUserForm() {
+      editingProjectUsername = '';
+      byId('projectUserForm').reset();
+      byId('projectUserPassword').required = false;
+      byId('projectUserSaveButton').textContent = 'Create Project Login';
+      byId('projectUserCancelButton').classList.add('hidden');
+      byId('projectUserPassword').placeholder = 'At least 10 characters';
+    }
+
+    async function removeProjectUser(username) {
+      if (!confirm('Delete project login for ' + username + '?')) return;
+      try { const r=await api('deleteProjectUser',{id:username}); await loadProjectUsers(); toast(r.message || 'Project login deleted.'); }
+      catch(err) { toast(err.message || 'Could not delete project login.','error'); }
+    }
+
+    byId('projectUserForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      const record = {project:byId('projectUserProject').value,username:byId('projectUserUsername').value.trim(),oldUsername:editingProjectUsername,password:byId('projectUserPassword').value,status:byId('projectUserStatus').value};
+      if (!record.project) { toast('Select a project.','error'); return; }
+      if (!editingProjectUsername && record.password.length < 10) { toast('New project password must be at least 10 characters.','error'); return; }
+      try { const r=await api('saveProjectUser',{record}); resetProjectUserForm(); await loadProjectUsers(); toast(r.message || 'Project login saved.'); }
+      catch(err) { toast(err.message || 'Could not save project login.','error'); }
+    });
+
     function showMasterDataPage() {
       if (!adminLoggedIn) { toast('Please sign in as administrator.', 'error'); return; }
       byId('adminDashboardView').classList.add('hidden');
       byId('adminDashboardViewTail').classList.add('hidden');
       byId('masterDataPage').classList.remove('hidden');
-      loadMasterData();
+      loadMasterData().then(loadProjectUsers);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -2162,6 +2385,7 @@
       byId('portalHome').classList.add('hidden');
       byId('contractorContactsPublicPage').classList.add('hidden');
       byId('projectReportPage').classList.add('hidden');
+      byId('projectLoginPanel').classList.add('hidden');
       byId('adminLoginPanel').classList.add('hidden');
       byId('adminPanel').style.display = 'none';
       byId('formPanel').classList.remove('hidden');
@@ -2172,10 +2396,12 @@
     function backToPortalHome() {
       byId('contractorContactsPublicPage').classList.add('hidden');
       byId('projectReportPage').classList.add('hidden');
+      byId('projectLoginPanel').classList.add('hidden');
       byId('formPanel').classList.add('hidden');
       byId('adminLoginPanel').classList.add('hidden');
       byId('adminPanel').style.display = 'none';
       byId('portalHome').classList.remove('hidden');
+      projectSessionToken = '';
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
     function showAdminLogin(destination) {
@@ -2184,6 +2410,7 @@
       byId('portalHome').classList.add('hidden');
       byId('formPanel').classList.add('hidden');
       byId('projectReportPage').classList.add('hidden');
+      byId('projectLoginPanel').classList.add('hidden');
       byId('adminLoginPanel').classList.remove('hidden');
       byId('loginError').style.display = 'none';
       byId('adminUsername').focus();
