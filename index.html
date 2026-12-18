@@ -1004,7 +1004,7 @@
         <div><h2 id="projectReportTitle">Project Report</h2><p class="muted" id="projectReportCount">Loading…</p></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="secondary" type="button" onclick="projectLogout()">Logout Project</button><button class="secondary" type="button" onclick="backToPortalHome()">&#8592; Back to Projects</button></div>
       </div>
-      <p class="muted">View-only project summary. Personal identity numbers, addresses, contact details and document images are not displayed here.</p>
+      <p class="muted">View-only report for this assigned project. Worker name, registration date, designation, contractor, state and remarks are shown. Date of birth, phone numbers, Aadhaar details, addresses and identity images remain available only to Main Admin.</p>
       <div class="project-report-filters" aria-label="Filter this project's workers">
         <input id="projectReportSearch" type="search" placeholder="Search worker name…" aria-label="Search worker name" oninput="filterProjectReport()" />
         <select id="projectReportDesignation" aria-label="Filter by designation" onchange="filterProjectReport()"><option value="">All designations</option></select>
@@ -1018,7 +1018,7 @@
         <span class="muted" id="projectReportFilteredCount">Loading records…</span>
       </div>
       <div class="project-report-table-wrap">
-        <table class="project-report-table"><thead><tr><th>S.No.</th><th>Registration Date</th><th>Project</th><th>Worker Name</th><th>Designation</th><th>Contractor Agency</th><th>State</th></tr></thead><tbody id="projectReportBody"><tr><td colspan="7">Loading records…</td></tr></tbody></table>
+        <table class="project-report-table"><thead><tr><th>S.No.</th><th>Registration Date</th><th>Project</th><th>Worker Name</th><th>Designation</th><th>Contractor Agency</th><th>State</th><th>Remarks</th></tr></thead><tbody id="projectReportBody"><tr><td colspan="8">Loading records…</td></tr></tbody></table>
       </div>
     </section>
 
@@ -1920,14 +1920,14 @@
       });
       byId('projectReportFilteredCount').textContent = `Showing ${filtered.length} of ${projectReportRows.length} workers`;
       if (!filtered.length) {
-        byId('projectReportBody').innerHTML = '<tr><td colspan="7">No workers match the selected search or filters.</td></tr>';
+        byId('projectReportBody').innerHTML = '<tr><td colspan="8">No workers match the selected search or filters.</td></tr>';
         return;
       }
       byId('projectReportBody').innerHTML = filtered.map((r,i) => {
         const rawDate = r.date || '';
         const d = rawDate ? new Date(rawDate) : null;
         const dateText = d && !isNaN(d.getTime()) ? d.toLocaleString('en-IN') : escapeContactHtml(rawDate);
-        return `<tr><td>${i+1}</td><td>${dateText}</td><td>${escapeContactHtml(r.project || activeProjectReportName)}</td><td>${escapeContactHtml(r.employeeName || '')}</td><td>${escapeContactHtml(r.designation || '')}</td><td>${escapeContactHtml(r.contractorAgency || '')}</td><td>${escapeContactHtml(r.state || '')}</td></tr>`;
+        return `<tr><td>${i+1}</td><td>${dateText}</td><td>${escapeContactHtml(r.project || activeProjectReportName)}</td><td>${escapeContactHtml(r.employeeName || '')}</td><td>${escapeContactHtml(r.designation || '')}</td><td>${escapeContactHtml(r.contractorAgency || '')}</td><td>${escapeContactHtml(r.state || '')}</td><td>${escapeContactHtml(r.remarks || '')}</td></tr>`;
       }).join('');
     }
 
