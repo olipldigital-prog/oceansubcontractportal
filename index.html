@@ -2277,6 +2277,20 @@
       window.scrollTo({top:0,behavior:'smooth'});
     }
 
+    // Display stored dates as DD-MM-YYYY without changing the saved data.
+    function formatContactDate(value) {
+      if (!value) return '';
+      const raw = String(value).trim();
+      // Preserve the calendar date from YYYY-MM-DD / ISO timestamp values.
+      const match = raw.match(/^(\\d{4})-(\\d{2})-(\\d{2})/);
+      if (match) return `${match[3]}-${match[2]}-${match[1]}`;
+      const parsed = new Date(raw);
+      if (Number.isNaN(parsed.getTime())) return raw;
+      const day = String(parsed.getDate()).padStart(2, '0');
+      const month = String(parsed.getMonth() + 1).padStart(2, '0');
+      return `${day}-${month}-${parsed.getFullYear()}`;
+    }
+
     let publicContractorContactsCache = [];
 
     async function loadPublicContractorContacts() {
@@ -2311,7 +2325,7 @@
         body.innerHTML = `<tr><td colspan="10">${publicContractorContactsCache.length ? 'No matching contractor contacts found.' : 'No contractor contact details available.'}</td></tr>`;
         return;
       }
-      body.innerHTML = filtered.map((r,i) => `<tr><td>${i+1}</td><td>${escapeContactHtml(r.projectName || '')}</td><td>${escapeContactHtml(r.location || '')}</td><td>${escapeContactHtml(r.agency)}</td><td>${escapeContactHtml(r.managerName)}</td><td>${escapeContactHtml(r.managerPhone)}</td><td>${escapeContactHtml(r.supervisorName)}</td><td>${escapeContactHtml(r.supervisorPhone)}</td><td>${escapeContactHtml(r.entryDate || '')}</td><td>${escapeContactHtml(r.exitDate || '')}</td></tr>`).join('');
+      body.innerHTML = filtered.map((r,i) => `<tr><td>${i+1}</td><td>${escapeContactHtml(r.projectName || '')}</td><td>${escapeContactHtml(r.location || '')}</td><td>${escapeContactHtml(r.agency)}</td><td>${escapeContactHtml(r.managerName)}</td><td>${escapeContactHtml(r.managerPhone)}</td><td>${escapeContactHtml(r.supervisorName)}</td><td>${escapeContactHtml(r.supervisorPhone)}</td><td>${escapeContactHtml(formatContactDate(r.entryDate))}</td><td>${escapeContactHtml(formatContactDate(r.exitDate))}</td></tr>`).join('');
     }
 
     function resetPublicContractorContactFilters() {
@@ -2327,7 +2341,7 @@
       try {
         contractorContactsCache = await getContractorContacts(false);
         if (!contractorContactsCache.length) { body.innerHTML = '<tr><td colspan="11">No contractor contacts added yet.</td></tr>'; return; }
-        body.innerHTML = contractorContactsCache.map((r,i) => `<tr><td>${i+1}</td><td>${escapeContactHtml(r.projectName || '')}</td><td>${escapeContactHtml(r.location || '')}</td><td>${escapeContactHtml(r.agency)}</td><td>${escapeContactHtml(r.managerName)}</td><td>${escapeContactHtml(r.managerPhone)}</td><td>${escapeContactHtml(r.supervisorName)}</td><td>${escapeContactHtml(r.supervisorPhone)}</td><td>${escapeContactHtml(r.entryDate || '')}</td><td>${escapeContactHtml(r.exitDate || '')}</td><td><div class="contractor-contact-actions"><button type="button" class="secondary" onclick="editContractorContact('${encodeURIComponent(r.id)}')">Edit Details</button><button type="button" class="logout-btn" onclick="deleteContractorContact('${encodeURIComponent(r.id)}')">Delete</button></div></td></tr>`).join('');
+        body.innerHTML = contractorContactsCache.map((r,i) => `<tr><td>${i+1}</td><td>${escapeContactHtml(r.projectName || '')}</td><td>${escapeContactHtml(r.location || '')}</td><td>${escapeContactHtml(r.agency)}</td><td>${escapeContactHtml(r.managerName)}</td><td>${escapeContactHtml(r.managerPhone)}</td><td>${escapeContactHtml(r.supervisorName)}</td><td>${escapeContactHtml(r.supervisorPhone)}</td><td>${escapeContactHtml(formatContactDate(r.entryDate))}</td><td>${escapeContactHtml(formatContactDate(r.exitDate))}</td><td><div class="contractor-contact-actions"><button type="button" class="secondary" onclick="editContractorContact('${encodeURIComponent(r.id)}')">Edit Details</button><button type="button" class="logout-btn" onclick="deleteContractorContact('${encodeURIComponent(r.id)}')">Delete</button></div></td></tr>`).join('');
       } catch (err) { body.innerHTML = `<tr><td colspan="11">${escapeContactHtml(err.message || 'Unable to load contacts.')}</td></tr>`; }
     }
 
