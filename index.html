@@ -930,13 +930,13 @@
     .project-user-list th { background:#1f4e78; color:#fff; }
     @media(max-width:800px){.project-user-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
     @media(max-width:520px){.project-user-grid{grid-template-columns:1fr;}}
-    .project-report-page { width:min(1400px,calc(100% - 24px)); margin:22px auto; padding:22px; background:#fff; border:1px solid #e2e8f0; border-radius:14px; box-shadow:0 8px 24px rgba(15,23,42,.06); }
+    .project-report-page { width:100%; max-width:none; min-height:calc(100vh - 120px); margin:12px 0 0; padding:18px clamp(12px,1.5vw,28px); background:#fff; border:1px solid #e2e8f0; border-radius:10px; box-shadow:0 8px 24px rgba(15,23,42,.06); }
     .project-report-head { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:18px; }
     .project-report-head h2 { margin:0; color:#12345a; }
-    .project-report-table-wrap { width:100%; overflow:auto; }
-    .project-report-table { width:100%; border-collapse:collapse; min-width:760px; }
+    .project-report-table-wrap { width:100%; max-width:100%; overflow:auto; max-height:calc(100vh - 310px); border:1px solid #dce3eb; border-radius:6px; }
+    .project-report-table { width:100%; border-collapse:collapse; min-width:2400px; }
     .project-report-table th,.project-report-table td { border:1px solid #dce3eb; padding:10px; text-align:left; font-size:13px; }
-    .project-report-table th { background:#1f4e78; color:#fff; }
+    .project-report-table th { background:#1f4e78; color:#fff; position:sticky; top:0; z-index:2; white-space:nowrap; }
     .project-report-filters { display:grid; grid-template-columns: minmax(220px,2fr) repeat(3,minmax(150px,1fr)) repeat(2,minmax(145px,1fr)); gap:10px; margin:14px 0; align-items:end; }
     .project-report-filters input,.project-report-filters select { width:100%; min-width:0; padding:10px 11px; border:1px solid #cbd5e1; border-radius:8px; background:#fff; color:#1e293b; }
     .project-report-filter-actions { display:flex; gap:8px; flex-wrap:wrap; margin:0 0 12px; align-items:center; justify-content:space-between; }
@@ -959,6 +959,71 @@
       font-weight: 700;
       color: #24496f;
     }
+
+/* FULL-SCREEN LANDSCAPE PROJECT REPORT */
+@media screen {
+  .container:has(#projectReportPage:not(.hidden)) {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 10px 12px !important;
+    box-sizing: border-box !important;
+  }
+
+  #projectReportPage.project-report-page {
+    display: block;
+    width: 100% !important;
+    max-width: none !important;
+    min-height: calc(100vh - 20px) !important;
+    margin: 0 !important;
+    padding: 16px clamp(12px, 1.2vw, 24px) !important;
+    box-sizing: border-box !important;
+    border-radius: 8px;
+  }
+
+  #projectReportPage .project-report-table-wrap {
+    width: 100% !important;
+    max-width: none !important;
+    max-height: calc(100vh - 285px) !important;
+    overflow: auto !important;
+    overscroll-behavior: contain;
+  }
+
+  #projectReportPage .project-report-table {
+    width: max-content !important;
+    min-width: 100% !important;
+    table-layout: auto;
+  }
+
+  #projectReportPage .project-report-table th,
+  #projectReportPage .project-report-table td {
+    white-space: normal;
+    vertical-align: top;
+  }
+
+  #projectReportPage .project-report-head,
+  #projectReportPage .project-report-filters,
+  #projectReportPage .project-report-filter-actions {
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
+
+@media screen and (orientation: landscape) and (min-width: 1100px) {
+  .container:has(#projectReportPage:not(.hidden)) {
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+
+  #projectReportPage .project-report-table-wrap {
+    max-height: calc(100vh - 260px) !important;
+  }
+
+  #projectReportPage .project-report-filters {
+    grid-template-columns: minmax(220px, 2fr) repeat(3, minmax(145px, 1fr)) repeat(2, minmax(145px, 1fr)) !important;
+  }
+}
+
 </style>
 </head>
 
@@ -1004,7 +1069,7 @@
         <div><h2 id="projectReportTitle">Project Report</h2><p class="muted" id="projectReportCount">Loading…</p></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="secondary" type="button" onclick="projectLogout()">Logout Project</button><button class="secondary" type="button" onclick="backToPortalHome()">&#8592; Back to Projects</button></div>
       </div>
-      <p class="muted">View-only report for this assigned project. Worker name, registration date, designation, contractor, state and remarks are shown. Date of birth, phone numbers, Aadhaar details, addresses and identity images remain available only to Main Admin.</p>
+      <p class="muted">Complete worker details for this assigned project, including DOB, father name, contact numbers, Aadhaar details, address and identity images. Project users can never view records belonging to another project.</p>
       <div class="project-report-filters" aria-label="Filter this project's workers">
         <input id="projectReportSearch" type="search" placeholder="Search worker name…" aria-label="Search worker name" oninput="filterProjectReport()" />
         <select id="projectReportDesignation" aria-label="Filter by designation" onchange="filterProjectReport()"><option value="">All designations</option></select>
@@ -1014,11 +1079,11 @@
         <input id="projectReportDateTo" type="date" aria-label="Registration date to" title="Registration date to" onchange="filterProjectReport()" />
       </div>
       <div class="project-report-filter-actions">
-        <button class="secondary" type="button" onclick="resetProjectReportFilters()">Reset Filters</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="secondary" type="button" onclick="resetProjectReportFilters()">Reset Filters</button><button class="primary" type="button" id="projectReportExcelBtn" onclick="exportProjectReportExcel()">Download Excel</button></div>
         <span class="muted" id="projectReportFilteredCount">Loading records…</span>
       </div>
       <div class="project-report-table-wrap">
-        <table class="project-report-table"><thead><tr><th>S.No.</th><th>Registration Date</th><th>Project</th><th>Worker Name</th><th>Designation</th><th>Contractor Agency</th><th>State</th><th>Remarks</th></tr></thead><tbody id="projectReportBody"><tr><td colspan="8">Loading records…</td></tr></tbody></table>
+        <table class="project-report-table"><thead><tr><th>S.No.</th><th>Registration Date</th><th>Project</th><th>Worker Name</th><th>Father Name</th><th>DOB (DD-MM-YYYY)</th><th>Mobile</th><th>Emergency Contact</th><th>Designation</th><th>Supervisor Contact</th><th>Contractor Agency</th><th>State</th><th>Aadhaar Address</th><th>Aadhaar Number</th><th>Aadhaar Front</th><th>Aadhaar Back</th><th>Worker Photo</th><th>Remarks</th></tr></thead><tbody id="projectReportBody"><tr><td colspan="18">Loading records…</td></tr></tbody></table>
       </div>
     </section>
 
@@ -1054,8 +1119,13 @@
         </div>
 
         <div class="form-group">
+          <label for="fatherName">Father Name</label>
+          <input id="fatherName" maxlength="120" placeholder="Enter father name" />
+        </div>
+
+        <div class="form-group">
           <label for="dateOfBirth">Date of Birth <span class="required">*</span></label>
-          <input id="dateOfBirth" required type="date" />
+          <input id="dateOfBirth" required type="text" inputmode="numeric" maxlength="10" pattern="[0-9]{2}-[0-9]{2}-[0-9]{4}" placeholder="DD-MM-YYYY" />
         </div>
 
         <div class="form-group">
@@ -1421,7 +1491,8 @@
               <th>Date</th>
               <th>Project</th>
               <th>Worker Name</th>
-              <th>DOB</th>
+              <th>Father Name</th>
+              <th>DOB (DD-MM-YYYY)</th>
               <th>Mobile</th>
               <th>Emergency Contact</th>
               <th>Designation</th>
@@ -1439,7 +1510,7 @@
           </thead>
           <tbody id="dataTable">
             <tr>
-              <td class="no-data" colspan="18">Sign in to load records.</td>
+              <td class="no-data" colspan="19">Sign in to load records.</td>
             </tr>
           </tbody>
         </table>
@@ -1498,8 +1569,12 @@
             <input id="editEmployeeName" maxlength="120" required />
           </div>
           <div class="form-group">
+            <label for="editFatherName">Father Name</label>
+            <input id="editFatherName" maxlength="120" placeholder="Enter father name" />
+          </div>
+          <div class="form-group">
             <label for="editDateOfBirth">Date of Birth *</label>
-            <input id="editDateOfBirth" required type="date" />
+            <input id="editDateOfBirth" required type="text" inputmode="numeric" maxlength="10" pattern="[0-9]{2}-[0-9]{2}-[0-9]{4}" placeholder="DD-MM-YYYY" />
           </div>
           <div class="form-group">
             <label for="editMobileNumber">Mobile Number *</label>
@@ -1632,6 +1707,7 @@
     let masterData = [];
     let contractorContactsCache = [];
     let projectReportRows = [];
+    let projectReportFilteredRows = [];
     let activeProjectReportName = '';
     let pendingProjectLoginName = '';
     let projectSessionToken = '';
@@ -1841,6 +1917,7 @@
     function projectLogout() {
       projectSessionToken = '';
       projectReportRows = [];
+      projectReportFilteredRows = [];
       backToPortalHome();
     }
 
@@ -1850,10 +1927,11 @@
       byId('projectReportPage').classList.remove('hidden');
       activeProjectReportName = String(projectName || '').trim();
       projectReportRows = [];
+      projectReportFilteredRows = [];
       byId('projectReportTitle').textContent = activeProjectReportName + ' — Worker Report';
       byId('projectReportCount').textContent = 'Loading records…';
       byId('projectReportFilteredCount').textContent = 'Loading records…';
-      byId('projectReportBody').innerHTML = '<tr><td colspan="7">Loading records…</td></tr>';
+      byId('projectReportBody').innerHTML = '<tr><td colspan="18">Loading records…</td></tr>';
       resetProjectReportFilterInputs();
       window.scrollTo({top:0,behavior:'smooth'});
       try {
@@ -1865,7 +1943,7 @@
       } catch (err) {
         byId('projectReportCount').textContent = 'Unable to load report';
         byId('projectReportFilteredCount').textContent = '';
-        byId('projectReportBody').innerHTML = `<tr><td colspan="7">${escapeContactHtml(err.message || 'Unable to load project report.')}</td></tr>`;
+        byId('projectReportBody').innerHTML = `<tr><td colspan="18">${escapeContactHtml(err.message || 'Unable to load project report.')}</td></tr>`;
       }
     }
 
@@ -1889,6 +1967,53 @@
         select.innerHTML = `<option value="">${label}</option>` + values.map(v => `<option value="${escapeContactHtml(v)}">${escapeContactHtml(v)}</option>`).join('');
         if (values.includes(previous)) select.value = previous;
       });
+    }
+
+    function dobToISO(value) {
+      const text = String(value || '').trim();
+      if (!text) return '';
+      let m = text.match(/^(\d{2})-(\d{2})-(\d{4})$/);
+      if (m) {
+        const day = Number(m[1]), month = Number(m[2]), year = Number(m[3]);
+        const d = new Date(year, month - 1, day);
+        if (d.getFullYear() !== year || d.getMonth() !== month - 1 || d.getDate() !== day) return '';
+        return `${m[3]}-${m[2]}-${m[1]}`;
+      }
+      if (/^\d{4}-\d{2}-\d{2}$/.test(text)) return text;
+      return '';
+    }
+
+    function maskDobInput(el) {
+      if (!el) return;
+      el.addEventListener('input', () => {
+        const digits = el.value.replace(/\D/g, '').slice(0, 8);
+        el.value = digits.length > 4 ? digits.slice(0,2) + '-' + digits.slice(2,4) + '-' + digits.slice(4)
+          : digits.length > 2 ? digits.slice(0,2) + '-' + digits.slice(2) : digits;
+      });
+    }
+    maskDobInput(byId('dateOfBirth'));
+    maskDobInput(byId('editDateOfBirth'));
+
+    function formatDobDMY(value) {
+      if (!value) return '';
+      const text = String(value).trim();
+      let m = text.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (m) return `${m[3]}-${m[2]}-${m[1]}`;
+      m = text.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{2,4})/);
+      if (m) { let y = m[3]; if (y.length === 2) y = '20' + y; return `${String(m[1]).padStart(2,'0')}-${String(m[2]).padStart(2,'0')}-${y}`; }
+      const d = new Date(text);
+      return isNaN(d.getTime()) ? text : `${String(d.getDate()).padStart(2,'0')}-${String(d.getMonth()+1).padStart(2,'0')}-${d.getFullYear()}`;
+    }
+
+    async function openProjectImage(fileId) {
+      if (!fileId) return;
+      try {
+        const result = await api('getProjectImages', {project:activeProjectReportName, projectToken:projectSessionToken, ids:[fileId]});
+        const data = result.images && result.images[fileId];
+        if (!data) throw new Error('Image is not available for this project.');
+        byId('viewerImage').src = data;
+        byId('imageViewer').style.display = 'flex';
+      } catch (err) { toast('Could not load image: ' + (err.message || err), 'error'); }
     }
 
     function projectReportDateValue(value) {
@@ -1918,17 +2043,97 @@
         if (to && (!date || date > to)) return false;
         return true;
       });
+      projectReportFilteredRows = filtered;
       byId('projectReportFilteredCount').textContent = `Showing ${filtered.length} of ${projectReportRows.length} workers`;
       if (!filtered.length) {
-        byId('projectReportBody').innerHTML = '<tr><td colspan="8">No workers match the selected search or filters.</td></tr>';
+        byId('projectReportBody').innerHTML = '<tr><td colspan="18">No workers match the selected search or filters.</td></tr>';
         return;
       }
       byId('projectReportBody').innerHTML = filtered.map((r,i) => {
-        const rawDate = r.date || '';
-        const d = rawDate ? new Date(rawDate) : null;
-        const dateText = d && !isNaN(d.getTime()) ? d.toLocaleString('en-IN') : escapeContactHtml(rawDate);
-        return `<tr><td>${i+1}</td><td>${dateText}</td><td>${escapeContactHtml(r.project || activeProjectReportName)}</td><td>${escapeContactHtml(r.employeeName || '')}</td><td>${escapeContactHtml(r.designation || '')}</td><td>${escapeContactHtml(r.contractorAgency || '')}</td><td>${escapeContactHtml(r.state || '')}</td><td>${escapeContactHtml(r.remarks || '')}</td></tr>`;
+        const dateText = escapeContactHtml(formatTimestamp(r.date || ''));
+        const imageCell = (id, label) => id
+          ? `<button type="button" class="secondary small-btn" onclick="openProjectImage('${escapeContactHtml(id)}')">View ${label}</button>`
+          : '<span class="muted">No image</span>';
+        return `<tr><td>${i+1}</td><td>${dateText}</td><td>${escapeContactHtml(r.project || activeProjectReportName)}</td><td>${escapeContactHtml(r.employeeName || '')}</td><td>${escapeContactHtml(r.fatherName || '')}</td><td>${escapeContactHtml(formatDobDMY(r.dateOfBirth || ''))}</td><td>${escapeContactHtml(r.mobileNumber || '')}</td><td>${escapeContactHtml(r.emergencyContact || '')}</td><td>${escapeContactHtml(r.designation || '')}</td><td>${escapeContactHtml(r.supervisorContact || '')}</td><td>${escapeContactHtml(r.contractorAgency || '')}</td><td>${escapeContactHtml(r.state || '')}</td><td>${escapeContactHtml(r.aadharAddress || '')}</td><td>${escapeContactHtml(r.aadharNumber || '')}</td><td>${imageCell(r.aadharFront, 'Front')}</td><td>${imageCell(r.aadharBack, 'Back')}</td><td>${imageCell(r.photoUpload, 'Photo')}</td><td>${escapeContactHtml(r.remarks || '')}</td></tr>`;
       }).join('');
+    }
+
+
+    async function exportProjectReportExcel() {
+      const rows = projectReportFilteredRows || [];
+      if (!rows.length) { toast('No project records match the current filters.', 'error'); return; }
+      if (typeof ExcelJS === 'undefined') { toast('Excel library did not load. Check your internet connection.', 'error'); return; }
+      const button = byId('projectReportExcelBtn');
+      setBusy(button, true, 'Preparing Excel…');
+      try {
+        const workbook = new ExcelJS.Workbook();
+        workbook.creator = 'Ocean Lifespaces India Private Limited';
+        workbook.created = new Date();
+        const sheet = workbook.addWorksheet('Project Workers', { views: [{ state: 'frozen', ySplit: 1 }] });
+        const columns = [
+          ['S.No.','serialNo',8], ['Registration Date','date',22], ['Project','project',24],
+          ['Worker Name','employeeName',24], ['Father Name','fatherName',22],
+          ['Date of Birth (DD-MM-YYYY)','dateOfBirth',20], ['Mobile Number','mobileNumber',17],
+          ['Emergency Contact','emergencyContact',19], ['Designation','designation',22],
+          ['Supervisor Contact','supervisorContact',20], ['Contractor Agency','contractorAgency',28],
+          ['State','state',18], ['Aadhaar Address','aadharAddress',42], ['Aadhaar Number','aadharNumber',20],
+          ['Aadhaar Front','front',18], ['Aadhaar Back','back',18], ['Worker Photo','photo',18], ['Remarks','remarks',28]
+        ];
+        sheet.columns = columns.map(c => ({header:c[0], key:c[1], width:c[2]}));
+        const header = sheet.getRow(1);
+        header.height = 30;
+        header.font = {bold:true, color:{argb:'FFFFFFFF'}};
+        header.fill = {type:'pattern', pattern:'solid', fgColor:{argb:'FF1F4E78'}};
+        header.alignment = {vertical:'middle', horizontal:'center', wrapText:true};
+
+        // Download image bytes only for IDs in this logged-in project's own records.
+        const imageIds = [...new Set(rows.flatMap(r => [r.aadharFront,r.aadharBack,r.photoUpload]).filter(Boolean))];
+        const projectImageCache = {};
+        for (let i = 0; i < imageIds.length; i += 3) {
+          setBusy(button, true, `Loading images ${Math.min(i+3,imageIds.length)}/${imageIds.length}…`);
+          const result = await api('getProjectImages', {
+            project:activeProjectReportName, projectToken:projectSessionToken, ids:imageIds.slice(i,i+3)
+          });
+          Object.assign(projectImageCache, result.images || {});
+        }
+
+        for (let i = 0; i < rows.length; i++) {
+          const r = rows[i], rowNo = i + 2;
+          sheet.addRow({
+            serialNo:i+1, date:formatTimestamp(r.date || ''), project:r.project || activeProjectReportName,
+            employeeName:r.employeeName || '', fatherName:r.fatherName || '',
+            dateOfBirth:formatDobDMY(r.dateOfBirth || ''), mobileNumber:String(r.mobileNumber || ''),
+            emergencyContact:String(r.emergencyContact || ''), designation:r.designation || '',
+            supervisorContact:String(r.supervisorContact || ''), contractorAgency:r.contractorAgency || '',
+            state:r.state || '', aadharAddress:r.aadharAddress || '',
+            aadharNumber:String(r.aadharNumber || ''), remarks:r.remarks || ''
+          });
+          const row = sheet.getRow(rowNo);
+          row.height = 72;
+          row.alignment = {vertical:'middle', wrapText:true};
+          for (const [key,col] of [['aadharFront',14],['aadharBack',15],['photoUpload',16]]) {
+            const data = projectImageCache[r[key]];
+            if (!data) continue;
+            try {
+              const parsed = dataUrlToBuffer(data);
+              const imageId = workbook.addImage({buffer:parsed.buffer, extension:parsed.extension});
+              sheet.addImage(imageId, {tl:{col,row:rowNo-1}, br:{col:col+1,row:rowNo}, editAs:'oneCell'});
+            } catch (e) { sheet.getCell(rowNo,col+1).value = 'Image unavailable'; }
+          }
+        }
+        sheet.autoFilter = {from:{row:1,column:1}, to:{row:1,column:18}};
+        setBusy(button, true, 'Creating download…');
+        const buffer = await workbook.xlsx.writeBuffer();
+        const safeName = activeProjectReportName.replace(/[^a-z0-9_-]+/gi,'_');
+        downloadBlob(new Blob([buffer], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),
+          'Ocean_Workers_' + safeName + '_' + dateKey(new Date()) + '.xlsx');
+        toast('Excel report downloaded: ' + rows.length + ' worker records.');
+      } catch (err) {
+        console.error(err);
+        toast('Project Excel export failed: ' + (err.message || 'Please try again.'), 'error');
+      } finally {
+        setBusy(button, false);
+      }
     }
 
     function resetProjectReportFilters() {
@@ -2246,7 +2451,8 @@
       return {
         project: byId('project').value,
         employeeName: byId('employeeName').value.trim(),
-        dateOfBirth: byId('dateOfBirth').value,
+        fatherName: byId('fatherName').value.trim(),
+        dateOfBirth: dobToISO(byId('dateOfBirth').value),
         mobileNumber: byId('mobileNumber').value.trim(),
         emergencyContact: byId('emergencyContact').value.trim(),
         designation: byId('designation').value,
@@ -2269,6 +2475,7 @@
       if (!/^\d{12}$/.test(record.aadharNumber)) return 'Aadhaar number must contain exactly 12 digits.';
       for (const key of ['mobileNumber', 'emergencyContact', 'supervisorContact'])
         if (!/^\d{10}$/.test(record[key])) return 'Mobile, emergency and supervisor numbers must be exactly 10 digits.';
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(record.dateOfBirth) || !dobToISO(formatDobDMY(record.dateOfBirth))) return 'Enter Date of Birth in DD-MM-YYYY format.';
       if (record.dateOfBirth > dateKey(new Date())) return 'Date of birth cannot be in the future.';
       if (requireImages && IMAGE_IDS.some(key => !record[key])) return 'Please take or upload all three required images.';
       return '';
@@ -2588,7 +2795,7 @@
       const sort = byId('sortFilter').value;
 
       filteredRecords = cachedRecords.filter(record => {
-        const searchable = [record.id, record.date, record.project, record.employeeName, record.dateOfBirth,
+        const searchable = [record.id, record.date, record.project, record.employeeName, record.fatherName, record.dateOfBirth,
         record.mobileNumber, record.emergencyContact, record.designation, record.supervisorContact,
         record.contractorAgency, record.state, record.aadharAddress, record.aadharNumber, record.remarks].join(' ').toLowerCase();
         return (!query || searchable.includes(query)) &&
@@ -2668,7 +2875,7 @@
       tr.appendChild(serialCell);
 
       // Plain text columns
-      [formatTimestamp(record.date), record.project, record.employeeName, record.dateOfBirth,
+      [formatTimestamp(record.date), record.project, record.employeeName, record.fatherName || '', formatDobDMY(record.dateOfBirth),
       record.mobileNumber, record.emergencyContact, record.designation, record.supervisorContact,
       record.contractorAgency, record.state, record.aadharAddress, record.aadharNumber].forEach(value => {
         const td = document.createElement('td');
@@ -2798,10 +3005,10 @@
         '</style></head><body><h1>Ocean Lifespaces — Workers Report</h1>' +
         '<p class="meta">Printed: ' + escapeHtml(new Date().toLocaleString()) + ' | Total records: ' + cachedRecords.length + '</p>' +
         '<table id="printWorkersTable"><thead>' +
-        '<tr><th>S.No.</th><th>Date</th><th>Project</th><th>Worker Name</th><th>DOB</th><th>Mobile</th>' +
+        '<tr><th>S.No.</th><th>Date</th><th>Project</th><th>Worker Name</th><th>Father Name</th><th>DOB (DD-MM-YYYY)</th><th>Mobile</th>' +
         '<th>Emergency Contact</th><th>Designation</th><th>Supervisor Contact</th><th>Contractor</th><th>State</th>' +
         '<th>Aadhaar Address</th><th>Aadhaar Number</th><th>Aadhaar Front</th><th>Aadhaar Back</th><th>Worker Photo</th><th>Remarks</th></tr>' +
-        '</thead><tbody id="printWorkersBody"><tr><td class="no-data" colspan="17">Preparing all worker records and photos…</td></tr></tbody></table></body></html>');
+        '</thead><tbody id="printWorkersBody"><tr><td class="no-data" colspan="18">Preparing all worker records and photos…</td></tr></tbody></table></body></html>');
       popup.document.close();
 
       try {
@@ -2883,7 +3090,8 @@
           { header: 'Registration Date', key: 'date', width: 24 },
           { header: 'Project', key: 'project', width: 24 },
           { header: 'Worker Name', key: 'employeeName', width: 25 },
-          { header: 'Date of Birth', key: 'dateOfBirth', width: 16 },
+          { header: 'Father Name', key: 'fatherName', width: 25 },
+          { header: 'Date of Birth (DD-MM-YYYY)', key: 'dateOfBirth', width: 20 },
           { header: 'Mobile Number', key: 'mobileNumber', width: 17 },
           { header: 'Emergency Contact', key: 'emergencyContact', width: 20 },
           { header: 'Designation', key: 'designation', width: 23 },
@@ -2909,8 +3117,8 @@
           const rowNumber = index + 2;
           sheet.addRow({
             serialNo: index + 1,
-            date: formatTimestamp(record.date), project: record.project, employeeName: record.employeeName,
-            dateOfBirth: record.dateOfBirth, mobileNumber: String(record.mobileNumber || ''),
+            date: formatTimestamp(record.date), project: record.project, employeeName: record.employeeName, fatherName: record.fatherName || '',
+            dateOfBirth: formatDobDMY(record.dateOfBirth), mobileNumber: String(record.mobileNumber || ''),
             emergencyContact: String(record.emergencyContact || ''), designation: record.designation,
             supervisorContact: String(record.supervisorContact || ''), contractorAgency: record.contractorAgency,
             state: record.state || '', aadharAddress: record.aadharAddress || '',
@@ -2920,8 +3128,8 @@
           row.height = 72;
           row.alignment = { vertical: 'middle', wrapText: true };
 
-          // S.No. adds one column, so image columns are now 14, 15 and 16 (zero-based 13, 14, 15).
-          for (const [key, col] of [['aadharFront', 13], ['aadharBack', 14], ['photoUpload', 15]]) {
+          // S.No. and Father Name columns are included, so image columns are zero-based 14, 15 and 16.
+          for (const [key, col] of [['aadharFront', 14], ['aadharBack', 15], ['photoUpload', 16]]) {
             if (!record[key]) continue;
             try {
               const parsed = dataUrlToBuffer(fullCache[record[key]]);
@@ -2933,7 +3141,7 @@
           }
         }
 
-        sheet.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: 17 } };
+        sheet.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: 18 } };
         const buffer = await workbook.xlsx.writeBuffer();
         downloadBlob(
           new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }),
@@ -3009,7 +3217,8 @@
       byId('editId').value = record.id;
       byId('editProject').value = record.project || '';
       byId('editEmployeeName').value = record.employeeName || '';
-      byId('editDateOfBirth').value = record.dateOfBirth || '';
+      byId('editFatherName').value = record.fatherName || '';
+      byId('editDateOfBirth').value = formatDobDMY(record.dateOfBirth || '');
       byId('editMobileNumber').value = record.mobileNumber || '';
       byId('editEmergencyContact').value = record.emergencyContact || '';
       applyMasterDropdowns(record.designation || '', record.contractorAgency || '', true, record.project || '');
@@ -3067,7 +3276,8 @@
         id: byId('editId').value,
         project: byId('editProject').value,
         employeeName: byId('editEmployeeName').value.trim(),
-        dateOfBirth: byId('editDateOfBirth').value,
+        fatherName: byId('editFatherName').value.trim(),
+        dateOfBirth: dobToISO(byId('editDateOfBirth').value),
         mobileNumber: byId('editMobileNumber').value.trim(),
         emergencyContact: byId('editEmergencyContact').value.trim(),
         designation: byId('editDesignation').value,
