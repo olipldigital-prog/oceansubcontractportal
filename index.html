@@ -1471,6 +1471,7 @@
           <button class="secondary" onclick="exportBackup()">Backup (JSON)</button>
           <button class="secondary" onclick="document.getElementById('restoreFile').click()">Restore Backup</button>
           <button class="primary" onclick="refreshAdminData()">Refresh</button>
+          <button class="primary" id="openContractorContactsAdminButton" onclick="showContractorContactsAdminPage()">Contractor Contact Details</button>
           <button class="primary" id="openMasterDataButton" onclick="showMasterDataPage()">Manage Master Data</button>
           <button class="logout-btn" onclick="logout()">Logout</button>
           <input accept=".json,application/json" class="file-input" id="restoreFile" type="file" />
@@ -1514,7 +1515,16 @@
         </div>
       </div>
 
-      <section class="mini-card" id="contractorContactsAdminManager" style="margin:18px 0" aria-label="Manage contractor contact details">
+      
+
+      </div>
+
+      <section id="contractorContactsAdminPage" class="hidden" aria-label="Contractor contact details management page">
+        <div class="master-page-heading">
+          <div><h2>Contractor Contact Details</h2><p class="muted">Add, edit and maintain the contractor contact directory.</p></div>
+          <button class="secondary" type="button" onclick="showAdminDashboard()">← Back to Dashboard</button>
+        </div>
+<section class="mini-card" id="contractorContactsAdminManager" style="margin:18px 0" aria-label="Manage contractor contact details">
         <h3>Contractor Contact Details</h3>
         <p class="muted">Add, edit and maintain the contact directory. These entries are visible from the public Contractor Contact Details button.</p>
         <div id="ccEditNotice" class="notice hidden" role="status" style="margin:10px 0">You are editing an existing contractor contact. Make your changes and select <strong>Save Changes</strong>.</div>
@@ -1532,8 +1542,7 @@
         </form>
         <div class="contractor-contact-table-wrap"><table class="contractor-contact-table"><thead><tr><th>S.No.</th><th>Project Name</th><th>Location</th><th>Contractor Agency Name</th><th>Contractor / Manager Name</th><th>Contact No.</th><th>Supervisor Name</th><th>Contact Number</th><th>Date of Entry</th><th>Exit Date</th><th>Action</th></tr></thead><tbody id="adminContractorContactsBody"><tr><td colspan="11">Loading…</td></tr></tbody></table></div>
       </section>
-
-      </div>
+      </section>
 
       <section id="masterDataPage" class="hidden" aria-label="Master data management page">
         <div class="master-page-heading">
@@ -2813,10 +2822,21 @@
       catch(err) { toast(err.message || 'Could not save project login.','error'); }
     });
 
+    function showContractorContactsAdminPage() {
+      if (!adminLoggedIn) { toast('Please sign in as administrator.', 'error'); return; }
+      byId('adminDashboardView').classList.add('hidden');
+      byId('adminDashboardViewTail').classList.add('hidden');
+      byId('masterDataPage').classList.add('hidden');
+      byId('contractorContactsAdminPage').classList.remove('hidden');
+      loadAdminContractorContacts();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
     function showMasterDataPage() {
       if (!adminLoggedIn) { toast('Please sign in as administrator.', 'error'); return; }
       byId('adminDashboardView').classList.add('hidden');
       byId('adminDashboardViewTail').classList.add('hidden');
+      byId('contractorContactsAdminPage').classList.add('hidden');
       byId('masterDataPage').classList.remove('hidden');
       loadMasterData().then(loadProjectUsers);
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2824,6 +2844,7 @@
 
     function showAdminDashboard() {
       byId('masterDataPage').classList.add('hidden');
+      byId('contractorContactsAdminPage').classList.add('hidden');
       byId('adminDashboardView').classList.remove('hidden');
       byId('adminDashboardViewTail').classList.remove('hidden');
       window.scrollTo({ top: 0, behavior: 'smooth' });
