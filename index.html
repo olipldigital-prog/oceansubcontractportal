@@ -320,6 +320,15 @@
       margin-bottom: 14px
     }
 
+    .contractor-contact-table-wrap { width:100%; overflow:auto; margin-top:12px; }
+    .contractor-contact-table { width:100%; border-collapse:collapse; min-width:760px; }
+    .contractor-contact-table th,.contractor-contact-table td { border:1px solid #d8dee8; padding:9px 10px; text-align:left; font-size:14px; }
+    .contractor-contact-table th { background:#294f78; color:#fff; }
+    .contractor-contact-form { display:grid; grid-template-columns:repeat(5,minmax(130px,1fr)); gap:10px; align-items:end; }
+    .contractor-contact-form .form-group { margin:0; }
+    .contractor-contact-actions { display:flex; gap:6px; white-space:nowrap; }
+    @media(max-width:900px){.contractor-contact-form{grid-template-columns:repeat(2,minmax(0,1fr));}}
+    @media(max-width:560px){.contractor-contact-form{grid-template-columns:1fr;}}
     .master-manager { margin: 18px 0; }
     .master-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
     .master-column { min-width: 0; }
@@ -900,16 +909,26 @@
     .master-page-heading h2 { margin:0 0 5px; color:#12345a; }
     #masterDataPage { padding:18px 0; }
     @media (max-width:600px) { .header img { width:150px; max-width:70vw; } .master-page-heading { align-items:stretch; flex-direction:column; } }
-    .portal-home { max-width:760px; margin:34px auto; padding:30px; text-align:center; background:#fff; border:1px solid #e2e8f0; border-radius:18px; box-shadow:0 10px 28px rgba(15,23,42,.08); }
-    .portal-home h2 { margin:0 0 10px; color:#12345a; }
-    .portal-home p { color:#64748b; margin:0 0 24px; }
-    .portal-choice-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
-    .portal-choice { min-height:150px; padding:24px 18px; border:1px solid #dbe4ef; border-radius:14px; background:#f8fafc; color:#12345a; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:10px; cursor:pointer; font-size:18px; font-weight:700; }
-    .portal-choice span { font-size:13px; font-weight:400; color:#64748b; }
-    .portal-choice.gate { background:#eff6ff; border-color:#bfdbfe; }
-    .portal-choice.admin { background:#f5f3ff; border-color:#ddd6fe; }
-    .portal-choice:hover { transform:translateY(-2px); box-shadow:0 8px 20px rgba(15,23,42,.08); }
-    @media (max-width:560px) { .portal-home { margin:18px 10px; padding:20px; } .portal-choice-grid { grid-template-columns:1fr; } .portal-choice { min-height:112px; } }
+    .portal-home { width:min(1180px,calc(100% - 24px)); max-width:none; margin:24px auto; padding:28px; text-align:center; background:#fff; border:1px solid #e2e8f0; border-radius:18px; box-shadow:0 10px 28px rgba(15,23,42,.08); }
+    .portal-home h2 { margin:0 0 8px; color:#12345a; }
+    .portal-home p { color:#64748b; margin:0 0 22px; }
+    .project-tile-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:34px 7%; padding:10px 2% 26px; }
+    .project-tile { min-height:84px; padding:16px 12px; border:2px solid #092f40; border-radius:16px; background:#176783; color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; font-family:Georgia,serif; font-size:18px; font-weight:600; overflow-wrap:anywhere; }
+    .project-tile:hover { background:#12546d; transform:translateY(-2px); box-shadow:0 8px 18px rgba(15,23,42,.16); }
+    .project-tile-empty { color:#64748b; padding:24px; grid-column:1/-1; border:1px dashed #cbd5e1; border-radius:12px; }
+    .portal-actions { display:flex; justify-content:center; gap:12px; flex-wrap:wrap; border-top:1px solid #e2e8f0; padding-top:20px; }
+    .portal-actions button { min-width:170px; }
+    .portal-choice.gate { background:#1f4e78; color:#fff; }
+    .portal-choice.admin { background:#f5f3ff; border:1px solid #ddd6fe; color:#12345a; }
+    .project-report-page { width:min(1400px,calc(100% - 24px)); margin:22px auto; padding:22px; background:#fff; border:1px solid #e2e8f0; border-radius:14px; box-shadow:0 8px 24px rgba(15,23,42,.06); }
+    .project-report-head { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:18px; }
+    .project-report-head h2 { margin:0; color:#12345a; }
+    .project-report-table-wrap { width:100%; overflow:auto; }
+    .project-report-table { width:100%; border-collapse:collapse; min-width:760px; }
+    .project-report-table th,.project-report-table td { border:1px solid #dce3eb; padding:10px; text-align:left; font-size:13px; }
+    .project-report-table th { background:#1f4e78; color:#fff; }
+    @media (max-width:700px) { .project-tile-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; padding:8px 0 20px; } .portal-home { margin:14px auto; padding:18px; } .project-tile { min-height:74px; font-size:15px; } .project-report-page { padding:14px; } }
+    @media (max-width:420px) { .project-tile-grid { grid-template-columns:1fr; } }
 
   
     .gate-entry-navigation {
@@ -942,11 +961,26 @@
 
     <!-- ================= PORTAL HOME ================= -->
     <section class="portal-home" id="portalHome">
-      <h2>Welcome to the Worker Registration Portal</h2>
-      <p>Please choose how you want to continue.</p>
-      <div class="portal-choice-grid">
-        <button class="portal-choice gate" type="button" onclick="openGateEntry()">Gate Entry<span>Open the worker registration form</span></button>
-        <button class="portal-choice admin" type="button" onclick="showAdminLogin()">Admin Login<span>Open the separate administration portal</span></button>
+      <h2>Project-wise Worker Reports</h2>
+      <p>Select a project to view its registered worker list. Reports are view-only.</p>
+      <div id="projectTiles" class="project-tile-grid"><div class="project-tile-empty">Loading project list…</div></div>
+      <div class="portal-actions">
+        <button class="primary" type="button" onclick="openGateEntry()">Gate Entry — Common Registration</button>
+        <button class="secondary" type="button" onclick="showAdminLogin('projects')">Add New Project</button>
+        <button class="secondary" type="button" onclick="openContractorContacts()">Contractor Contact Details</button>
+        <button class="purple" type="button" onclick="showAdminLogin()">Admin Login</button>
+      </div>
+    </section>
+
+    <!-- ================= PUBLIC PROJECT REPORT ================= -->
+    <section class="project-report-page hidden" id="projectReportPage">
+      <div class="project-report-head">
+        <div><h2 id="projectReportTitle">Project Report</h2><p class="muted" id="projectReportCount">Loading…</p></div>
+        <button class="secondary" type="button" onclick="backToPortalHome()">&#8592; Back to Projects</button>
+      </div>
+      <p class="muted">View-only project summary. Personal identity numbers, addresses, contact details and document images are not displayed here.</p>
+      <div class="project-report-table-wrap">
+        <table class="project-report-table"><thead><tr><th>S.No.</th><th>Registration Date</th><th>Project</th><th>Worker Name</th><th>Designation</th><th>Contractor Agency</th><th>State</th></tr></thead><tbody id="projectReportBody"><tr><td colspan="7">Loading records…</td></tr></tbody></table>
       </div>
     </section>
 
@@ -1134,6 +1168,19 @@
       </div>
     </section>
 
+    <!-- ================= PUBLIC CONTRACTOR CONTACT DIRECTORY ================= -->
+    <section class="card hidden" id="contractorContactsPublicPage">
+      <div class="section-title">Contractor Contact Details</div>
+      <p class="muted">Contact directory for contractor agencies and their supervisors.</p>
+      <div class="contractor-contact-table-wrap">
+        <table class="contractor-contact-table">
+          <thead><tr><th>S.No.</th><th>Project Name</th><th>Location</th><th>Contractor Agency Name</th><th>Contractor / Manager Name</th><th>Contact No.</th><th>Supervisor Name</th><th>Contact Number</th><th>Date of Entry</th><th>Exit Date</th></tr></thead>
+          <tbody id="publicContractorContactsBody"><tr><td colspan="10">Loading contact details…</td></tr></tbody>
+        </table>
+      </div>
+      <div class="modal-actions" style="margin-top:16px"><button class="secondary" type="button" onclick="backFromContractorContacts()">Back to Home</button><button class="primary" type="button" onclick="loadPublicContractorContacts()">Refresh</button></div>
+    </section>
+
     <!-- ================= ADMIN LOGIN ================= -->
     <section class="card login-card hidden" id="adminLoginPanel">
       <div>
@@ -1214,6 +1261,25 @@
           <div class="mini-list" id="contractorStats"></div>
         </div>
       </div>
+
+      <section class="mini-card" id="contractorContactsAdminManager" style="margin:18px 0" aria-label="Manage contractor contact details">
+        <h3>Contractor Contact Details</h3>
+        <p class="muted">Add, edit and maintain the contact directory. These entries are visible from the public Contractor Contact Details button.</p>
+        <div id="ccEditNotice" class="notice hidden" role="status" style="margin:10px 0">You are editing an existing contractor contact. Make your changes and select <strong>Save Changes</strong>.</div>
+        <form id="contractorContactForm" class="contractor-contact-form">
+          <div class="form-group"><label for="ccProjectName">Project Name</label><input id="ccProjectName" maxlength="150" required placeholder="Project name" /></div>
+          <div class="form-group"><label for="ccLocation">Location</label><input id="ccLocation" maxlength="200" required placeholder="Project location" /></div>
+          <div class="form-group"><label for="ccAgency">Contractor Agency Name</label><input id="ccAgency" maxlength="150" required placeholder="Agency name" /></div>
+          <div class="form-group"><label for="ccManager">Contractor / Manager Name</label><input id="ccManager" maxlength="120" required placeholder="Manager name" /></div>
+          <div class="form-group"><label for="ccManagerPhone">Contact No.</label><input id="ccManagerPhone" maxlength="10" inputmode="numeric" pattern="[0-9]{10}" required placeholder="10-digit number" /></div>
+          <div class="form-group"><label for="ccSupervisor">Supervisor Name</label><input id="ccSupervisor" maxlength="120" required placeholder="Supervisor name" /></div>
+          <div class="form-group"><label for="ccSupervisorPhone">Contact Number</label><input id="ccSupervisorPhone" maxlength="10" inputmode="numeric" pattern="[0-9]{10}" required placeholder="10-digit number" /></div>
+          <div class="form-group"><label for="ccEntryDate">Date of Entry</label><input id="ccEntryDate" type="date" required /></div>
+          <div class="form-group"><label for="ccExitDate">Exit Date</label><input id="ccExitDate" type="date" /></div>
+          <div class="form-group"><input id="ccRecordId" type="hidden" /><button class="primary" id="ccSaveButton" type="submit">Add Contact</button> <button class="secondary" id="ccCancelButton" type="button" onclick="resetContractorContactForm()" style="display:none">Cancel</button></div>
+        </form>
+        <div class="contractor-contact-table-wrap"><table class="contractor-contact-table"><thead><tr><th>S.No.</th><th>Project Name</th><th>Location</th><th>Contractor Agency Name</th><th>Contractor / Manager Name</th><th>Contact No.</th><th>Supervisor Name</th><th>Contact Number</th><th>Date of Entry</th><th>Exit Date</th><th>Action</th></tr></thead><tbody id="adminContractorContactsBody"><tr><td colspan="11">Loading…</td></tr></tbody></table></div>
+      </section>
 
       </div>
 
@@ -1513,6 +1579,7 @@
 
     let adminToken = '';
     let masterData = [];
+    let contractorContactsCache = [];
 
     async function api(action, payload) {
       if (!WEB_APP_URL || WEB_APP_URL.indexOf('PASTE_') === 0) {
@@ -1582,6 +1649,7 @@
           const el = byId(id);
           if (el) el.replaceChildren(new Option('Options unavailable — contact admin', ''));
         });
+        renderProjectTiles();
       }
     }
 
@@ -1603,6 +1671,25 @@
           const del = document.createElement('button'); del.type = 'button'; del.className = 'logout-btn'; del.textContent = 'Delete'; del.addEventListener('click', () => deleteMasterValue(item));
           actions.append(edit, toggle, del); row.append(name, actions); host.appendChild(row);
         });
+      });
+      renderProjectTiles();
+    }
+
+    function renderProjectTiles() {
+      const host = byId('projectTiles');
+      if (!host) return;
+      const projects = masterData.filter(x => String(x.type).toUpperCase() === 'PROJECT' && String(x.status || 'ACTIVE').toUpperCase() === 'ACTIVE')
+        .map(x => String(x.name || '').trim()).filter(Boolean)
+        .sort((a,b) => a.localeCompare(b, undefined, {sensitivity:'base',numeric:true}));
+      host.replaceChildren();
+      if (!projects.length) {
+        const empty = document.createElement('div'); empty.className = 'project-tile-empty';
+        empty.textContent = 'No active projects have been added yet. Please contact the administrator.';
+        host.appendChild(empty); return;
+      }
+      projects.forEach(name => {
+        const button = document.createElement('button'); button.type = 'button'; button.className = 'project-tile';
+        button.textContent = name; button.addEventListener('click', () => openProjectReport(name)); host.appendChild(button);
       });
     }
 
@@ -1659,6 +1746,110 @@
       const result = await api('getAllWorkers');
       return result.workers;
     }
+
+    async function openProjectReport(projectName) {
+      ['portalHome','formPanel','adminLoginPanel','contractorContactsPublicPage'].forEach(id => byId(id).classList.add('hidden'));
+      byId('adminPanel').style.display = 'none';
+      byId('projectReportPage').classList.remove('hidden');
+      byId('projectReportTitle').textContent = projectName + ' — Worker Report';
+      byId('projectReportCount').textContent = 'Loading records…';
+      byId('projectReportBody').innerHTML = '<tr><td colspan="7">Loading records…</td></tr>';
+      window.scrollTo({top:0,behavior:'smooth'});
+      try {
+        const result = await api('getPublicProjectReport', {project:projectName});
+        const rows = result.workers || [];
+        byId('projectReportCount').textContent = rows.length + ' registered worker' + (rows.length === 1 ? '' : 's');
+        if (!rows.length) { byId('projectReportBody').innerHTML = '<tr><td colspan="7">No worker registrations found for this project.</td></tr>'; return; }
+        byId('projectReportBody').innerHTML = rows.map((r,i) => {
+          const rawDate = r.date || '';
+          const d = rawDate ? new Date(rawDate) : null;
+          const dateText = d && !isNaN(d.getTime()) ? d.toLocaleString('en-IN') : escapeContactHtml(rawDate);
+          return `<tr><td>${i+1}</td><td>${dateText}</td><td>${escapeContactHtml(r.project || '')}</td><td>${escapeContactHtml(r.employeeName || '')}</td><td>${escapeContactHtml(r.designation || '')}</td><td>${escapeContactHtml(r.contractorAgency || '')}</td><td>${escapeContactHtml(r.state || '')}</td></tr>`;
+        }).join('');
+      } catch (err) {
+        byId('projectReportCount').textContent = 'Unable to load report';
+        byId('projectReportBody').innerHTML = `<tr><td colspan="7">${escapeContactHtml(err.message || 'Unable to load project report.')}</td></tr>`;
+      }
+    }
+
+    async function getContractorContacts(publicOnly) {
+      const result = await api(publicOnly ? 'getPublicContractorContacts' : 'getContractorContacts');
+      return result.contacts || [];
+    }
+
+    function escapeContactHtml(value) {
+      return String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    }
+
+    async function openContractorContacts() {
+      ['portalHome','formPanel','adminLoginPanel','projectReportPage'].forEach(id => byId(id).classList.add('hidden'));
+      byId('adminPanel').style.display = 'none';
+      byId('contractorContactsPublicPage').classList.remove('hidden');
+      await loadPublicContractorContacts();
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+
+    function backFromContractorContacts() {
+      byId('contractorContactsPublicPage').classList.add('hidden');
+      byId('projectReportPage').classList.add('hidden');
+      byId('portalHome').classList.remove('hidden');
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+
+    async function loadPublicContractorContacts() {
+      const body = byId('publicContractorContactsBody');
+      body.innerHTML = '<tr><td colspan="10">Loading contact details…</td></tr>';
+      try {
+        const rows = await getContractorContacts(true);
+        if (!rows.length) { body.innerHTML = '<tr><td colspan="10">No contractor contact details available.</td></tr>'; return; }
+        body.innerHTML = rows.map((r,i) => `<tr><td>${i+1}</td><td>${escapeContactHtml(r.projectName || '')}</td><td>${escapeContactHtml(r.location || '')}</td><td>${escapeContactHtml(r.agency)}</td><td>${escapeContactHtml(r.managerName)}</td><td>${escapeContactHtml(r.managerPhone)}</td><td>${escapeContactHtml(r.supervisorName)}</td><td>${escapeContactHtml(r.supervisorPhone)}</td><td>${escapeContactHtml(r.entryDate || '')}</td><td>${escapeContactHtml(r.exitDate || '')}</td></tr>`).join('');
+      } catch (err) { body.innerHTML = `<tr><td colspan="10">${escapeContactHtml(err.message || 'Unable to load contacts.')}</td></tr>`; }
+    }
+
+    async function loadAdminContractorContacts() {
+      const body = byId('adminContractorContactsBody');
+      if (!body) return;
+      body.innerHTML = '<tr><td colspan="11">Loading…</td></tr>';
+      try {
+        contractorContactsCache = await getContractorContacts(false);
+        if (!contractorContactsCache.length) { body.innerHTML = '<tr><td colspan="11">No contractor contacts added yet.</td></tr>'; return; }
+        body.innerHTML = contractorContactsCache.map((r,i) => `<tr><td>${i+1}</td><td>${escapeContactHtml(r.projectName || '')}</td><td>${escapeContactHtml(r.location || '')}</td><td>${escapeContactHtml(r.agency)}</td><td>${escapeContactHtml(r.managerName)}</td><td>${escapeContactHtml(r.managerPhone)}</td><td>${escapeContactHtml(r.supervisorName)}</td><td>${escapeContactHtml(r.supervisorPhone)}</td><td>${escapeContactHtml(r.entryDate || '')}</td><td>${escapeContactHtml(r.exitDate || '')}</td><td><div class="contractor-contact-actions"><button type="button" class="secondary" onclick="editContractorContact('${encodeURIComponent(r.id)}')">Edit Details</button><button type="button" class="logout-btn" onclick="deleteContractorContact('${encodeURIComponent(r.id)}')">Delete</button></div></td></tr>`).join('');
+      } catch (err) { body.innerHTML = `<tr><td colspan="11">${escapeContactHtml(err.message || 'Unable to load contacts.')}</td></tr>`; }
+    }
+
+    function resetContractorContactForm() {
+      byId('contractorContactForm').reset(); byId('ccRecordId').value='';
+      byId('ccSaveButton').textContent='Add Contact'; byId('ccCancelButton').style.display='none';
+      byId('ccEditNotice').classList.add('hidden');
+    }
+
+    function editContractorContact(encodedId) {
+      const id = decodeURIComponent(encodedId); const r = contractorContactsCache.find(x => String(x.id)===id); if (!r) return;
+      byId('ccRecordId').value=r.id; byId('ccProjectName').value=r.projectName || ''; byId('ccLocation').value=r.location || ''; byId('ccAgency').value=r.agency; byId('ccManager').value=r.managerName;
+      byId('ccManagerPhone').value=r.managerPhone; byId('ccSupervisor').value=r.supervisorName; byId('ccSupervisorPhone').value=r.supervisorPhone; byId('ccEntryDate').value=r.entryDate || ''; byId('ccExitDate').value=r.exitDate || '';
+      byId('ccSaveButton').textContent='Save Changes'; byId('ccCancelButton').style.display='inline-block';
+      byId('ccEditNotice').classList.remove('hidden');
+      byId('contractorContactsAdminManager').scrollIntoView({behavior:'smooth'});
+    }
+
+    async function deleteContractorContact(encodedId) {
+      const id=decodeURIComponent(encodedId); if (!confirm('Delete this contractor contact entry?')) return;
+      try { const result=await api('deleteContractorContact',{id}); toast(result.message || 'Contact deleted.'); await loadAdminContractorContacts(); }
+      catch(err){toast(err.message || 'Could not delete contact.','error');}
+    }
+
+    byId('contractorContactForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      const managerPhone=byId('ccManagerPhone').value.replace(/\D/g,'');
+      const supervisorPhone=byId('ccSupervisorPhone').value.replace(/\D/g,'');
+      if(!/^\d{10}$/.test(managerPhone) || !/^\d{10}$/.test(supervisorPhone)){toast('Both contact numbers must contain exactly 10 digits.','error');return;}
+      const entryDate=byId('ccEntryDate').value, exitDate=byId('ccExitDate').value;
+      if(!entryDate){toast('Please select the Date of Entry.','error');return;}
+      if(exitDate && exitDate < entryDate){toast('Exit Date cannot be earlier than Date of Entry.','error');return;}
+      const record={id:byId('ccRecordId').value,projectName:byId('ccProjectName').value.trim(),location:byId('ccLocation').value.trim(),agency:byId('ccAgency').value.trim(),managerName:byId('ccManager').value.trim(),managerPhone,supervisorName:byId('ccSupervisor').value.trim(),supervisorPhone,entryDate,exitDate};
+      try { const result=await api('saveContractorContact',{record}); toast(result.message || 'Contact saved.'); resetContractorContactForm(); await loadAdminContractorContacts(); }
+      catch(err){toast(err.message || 'Could not save contact.','error');}
+    });
 
     async function getMasterData() {
       const result = await api('getMasterData');
@@ -1969,6 +2160,8 @@
     function openGateEntry() {
       // Gate Entry is a public registration page and must never require admin login.
       byId('portalHome').classList.add('hidden');
+      byId('contractorContactsPublicPage').classList.add('hidden');
+      byId('projectReportPage').classList.add('hidden');
       byId('adminLoginPanel').classList.add('hidden');
       byId('adminPanel').style.display = 'none';
       byId('formPanel').classList.remove('hidden');
@@ -1977,21 +2170,27 @@
     }
 
     function backToPortalHome() {
+      byId('contractorContactsPublicPage').classList.add('hidden');
+      byId('projectReportPage').classList.add('hidden');
       byId('formPanel').classList.add('hidden');
       byId('adminLoginPanel').classList.add('hidden');
       byId('adminPanel').style.display = 'none';
       byId('portalHome').classList.remove('hidden');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-    function showAdminLogin() {
+    function showAdminLogin(destination) {
+      window.pendingAdminDestination = destination || '';
+      byId('contractorContactsPublicPage').classList.add('hidden');
       byId('portalHome').classList.add('hidden');
       byId('formPanel').classList.add('hidden');
+      byId('projectReportPage').classList.add('hidden');
       byId('adminLoginPanel').classList.remove('hidden');
       byId('loginError').style.display = 'none';
       byId('adminUsername').focus();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
     function cancelAdminLogin() {
+      window.pendingAdminDestination = '';
       byId('adminLoginPanel').classList.add('hidden');
       byId('formPanel').classList.add('hidden');
       byId('portalHome').classList.remove('hidden');
@@ -2023,6 +2222,8 @@
       document.body.classList.add('admin-mode');
       byId('adminPassword').value = '';
       refreshAdminData();
+      loadAdminContractorContacts();
+      if (window.pendingAdminDestination === 'projects') { window.pendingAdminDestination = ''; showMasterDataPage(); }
     });
 
     byId('changePasswordForm').addEventListener('submit', async event => {
