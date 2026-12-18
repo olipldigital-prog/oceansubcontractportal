@@ -100,6 +100,7 @@
       }
     }
 
+<<<<<<< HEAD
     /* Custom subtle scrollbars */
     ::-webkit-scrollbar {
       width: 6px;
@@ -126,6 +127,57 @@
       #security-qr-reader video, #admin-qr-reader video { max-height: 58vh !important; }
       .camera-mobile-frame { width: 100%; min-height: 0 !important; }
     }
+=======
+
+    .header img { width:190px; max-width:32vw; height:auto; object-fit:contain; background:#fff; border-radius:8px; padding:4px; }
+
+    /* ---------- Gate Entry: three-column form layout ---------- */
+    #workerForm {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: 18px;
+      row-gap: 0;
+      align-items: start;
+    }
+    #workerForm > .security,
+    #workerForm > .buttons {
+      grid-column: 1 / -1;
+    }
+    #workerForm > .form-group {
+      min-width: 0;
+    }
+    #workerForm input,
+    #workerForm select,
+    #workerForm textarea {
+      min-width: 0;
+    }
+    @media (max-width: 900px) {
+      #workerForm {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 600px) {
+      #workerForm {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .master-page-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; margin:8px 0 18px; }
+    .master-page-heading h2 { margin:0 0 5px; color:#12345a; }
+    #masterDataPage { padding:18px 0; }
+    @media (max-width:600px) { .header img { width:150px; max-width:70vw; } .master-page-heading { align-items:stretch; flex-direction:column; } }
+    .portal-home { max-width:760px; margin:34px auto; padding:30px; text-align:center; background:#fff; border:1px solid #e2e8f0; border-radius:18px; box-shadow:0 10px 28px rgba(15,23,42,.08); }
+    .portal-home h2 { margin:0 0 10px; color:#12345a; }
+    .portal-home p { color:#64748b; margin:0 0 24px; }
+    .portal-choice-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
+    .portal-choice { min-height:150px; padding:24px 18px; border:1px solid #dbe4ef; border-radius:14px; background:#f8fafc; color:#12345a; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:10px; cursor:pointer; font-size:18px; font-weight:700; }
+    .portal-choice span { font-size:13px; font-weight:400; color:#64748b; }
+    .portal-choice.gate { background:#eff6ff; border-color:#bfdbfe; }
+    .portal-choice.admin { background:#f5f3ff; border-color:#ddd6fe; }
+    .portal-choice:hover { transform:translateY(-2px); box-shadow:0 8px 20px rgba(15,23,42,.08); }
+    @media (max-width:560px) { .portal-home { margin:18px 10px; padding:20px; } .portal-choice-grid { grid-template-columns:1fr; } .portal-choice { min-height:112px; } }
+
+>>>>>>> bb62986 (upload the system)
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -1089,6 +1141,7 @@
   <script>
     const DEFAULT_BACKEND_URL = "https://script.google.com/macros/s/AKfycbw7RL2Kwmu0TEYOjLzNypXIKjxSFRG0z_loEI5Aj-fXsasBly6p6vDN1Oh5_tLrOcaCRg/exec";
 
+<<<<<<< HEAD
     /* -----------------------------------------------------------------------
        1. CUSTOM SVG RECREATION OF OCEAN DELIVERING DREAMS LOGO
        ----------------------------------------------------------------------- */
@@ -1098,6 +1151,39 @@
     function getOceanLogoSVG(compact = false) {
       return `<img src="${OCEAN_LOGO_DATA_URI}" alt="OCEAN Delivering Dreams"
         class="block w-full h-auto object-contain" style="max-height:${compact ? '82px' : '118px'}" />`;
+=======
+    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzU-GX6-O0iCXCOWLsDWgiin4GyxUHj3s7eo6cB6UifiqkLCNzWMAnjITinS0G-nQcp/exec';
+
+
+    let adminToken = '';
+    let masterData = [];
+
+    async function api(action, payload) {
+      if (!WEB_APP_URL || WEB_APP_URL.indexOf('PASTE_') === 0) {
+        throw new Error('WEB_APP_URL is not set in index.html. Paste your Apps Script Web app URL.');
+      }
+      const body = JSON.stringify(Object.assign({ action: action, token: adminToken }, payload || {}));
+
+      let response;
+      try {
+        response = await fetch(WEB_APP_URL, { method: 'POST', body: body });
+      } catch (networkError) {
+        throw new Error('Cannot reach the server. Check your internet connection and the Web app URL.');
+      }
+
+      let result;
+      try {
+        result = JSON.parse(await response.text());
+      } catch (parseError) {
+        throw new Error('Server sent an unexpected reply. Check that the Web app is deployed with access "Anyone".');
+      }
+
+      if (!result.success) {
+        if (result.code === 'AUTH') handleSessionExpired();
+        throw new Error(result.message || 'Request failed.');
+      }
+      return result;
+>>>>>>> bb62986 (upload the system)
     }
 
     
