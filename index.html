@@ -410,7 +410,8 @@
     }
 
     .admin-content {
-      max-width: 1800px;
+      width: 100%;
+      max-width: none;
       margin: 0 auto
     }
 
@@ -511,12 +512,14 @@
 
     .table-container {
       overflow: auto;
-      max-height: calc(100vh - 440px);
-      min-height: 220px;
+      height: calc(100vh - 330px);
+      max-height: none;
+      min-height: 360px;
       border: 1px solid #d5dce5;
       background: #fff;
       border-radius: 9px;
-      margin-top: 12px
+      margin-top: 12px;
+      overscroll-behavior: contain
     }
 
     table {
@@ -723,7 +726,9 @@
       }
 
       .table-container {
-        max-height: calc(100vh - 500px)
+        height: calc(100vh - 390px);
+        max-height: none;
+        min-height: 320px
       }
     }
 
@@ -830,7 +835,9 @@
       }
 
       .table-container {
-        max-height: 55vh
+        height: calc(100vh - 430px);
+        max-height: none;
+        min-height: 300px
       }
 
       .pagination {
@@ -904,7 +911,20 @@
     .portal-choice:hover { transform:translateY(-2px); box-shadow:0 8px 20px rgba(15,23,42,.08); }
     @media (max-width:560px) { .portal-home { margin:18px 10px; padding:20px; } .portal-choice-grid { grid-template-columns:1fr; } .portal-choice { min-height:112px; } }
 
-  </style>
+  
+    .gate-entry-navigation {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .gate-entry-label {
+      font-weight: 700;
+      color: #24496f;
+    }
+</style>
 </head>
 
 <body>
@@ -932,6 +952,10 @@
 
     <!-- ================= REGISTRATION FORM ================= -->
     <section class="card hidden" id="formPanel">
+      <div class="gate-entry-navigation">
+        <button class="secondary" type="button" onclick="backToPortalHome()">&#8592; Back to Home</button>
+        <span class="gate-entry-label">Gate Entry — Worker Registration</span>
+      </div>
       <div class="section-title">
         The Workers Register Form is used to maintain a detailed and up-to-date record of workers engaged in the
         organization.
@@ -1195,12 +1219,12 @@
 
       <section id="masterDataPage" class="hidden" aria-label="Master data management page">
         <div class="master-page-heading">
-          <div><h2>Manage Projects, Designations &amp; Contractor Agencies</h2><p class="muted">Available only after administrator login.</p></div>
-          <button class="secondary" type="button" onclick="showAdminDashboard()">Back to Dashboard</button>
+          <div><h2>Worker Administration Settings</h2><p class="muted">Manage registration master data and administrator security.</p></div>
+          <button class="secondary" type="button" onclick="showAdminDashboard()">Back to Worker Dashboard</button>
         </div>
       <section class="mini-card master-manager" aria-label="Manage registration dropdowns">
         <h3>Manage Projects, Designations &amp; Contractor Agencies</h3>
-        <p class="muted">Add new options or deactivate old ones. Deactivated options remain attached to existing worker records and are not deleted.</p>
+        <p class="muted">Options are displayed alphabetically. Delete is allowed only when an option is not used by any worker record; otherwise deactivate it to preserve history.</p>
         <div class="master-grid">
           <div class="master-column">
             <h4>Project Locations</h4>
@@ -1218,6 +1242,16 @@
             <div id="contractorMasterList" class="master-list"></div>
           </div>
         </div>
+      </section>
+      <section class="mini-card" aria-label="Change administrator password" style="margin-top:18px">
+        <h3>Change Admin Password</h3>
+        <p class="muted">Your password is verified and updated securely in Google Apps Script settings.</p>
+        <form id="changePasswordForm" class="master-grid" style="align-items:end">
+          <div class="form-group"><label for="currentAdminPassword">Current Password</label><input id="currentAdminPassword" type="password" autocomplete="current-password" required /></div>
+          <div class="form-group"><label for="newAdminPassword">New Password (minimum 10 characters)</label><input id="newAdminPassword" type="password" minlength="10" maxlength="128" autocomplete="new-password" required /></div>
+          <div class="form-group"><label for="confirmAdminPassword">Confirm New Password</label><input id="confirmAdminPassword" type="password" minlength="10" maxlength="128" autocomplete="new-password" required /></div>
+          <div><button class="primary" id="changePasswordButton" type="submit">Change Password</button></div>
+        </form>
       </section>
       </section>
 
@@ -1247,7 +1281,7 @@
         <div class="toolbar">
           <div class="toolbar-left">
             <button class="secondary" onclick="resetFilters()">Reset filters</button>
-            <button class="secondary" onclick="printReport()">Print current view</button>
+            <button class="secondary" onclick="printReport()">Print All Records</button>
           </div>
           <div class="toolbar-right">
             <span class="muted" id="resultCount">0 records</span>
@@ -1556,7 +1590,7 @@
         const host = byId(id);
         if (!host) return;
         host.replaceChildren();
-        const items = masterData.filter(item => item.type === type).sort((a, b) => a.name.localeCompare(b.name));
+        const items = masterData.filter(item => item.type === type).sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base', numeric: true }));
         if (!items.length) { const empty = document.createElement('p'); empty.className = 'muted'; empty.textContent = 'No options yet.'; host.appendChild(empty); return; }
         items.forEach(item => {
           const row = document.createElement('div'); row.className = 'master-item';
@@ -1566,7 +1600,8 @@
           edit.addEventListener('click', () => renameMasterValue(item));
           const toggle = document.createElement('button'); toggle.type = 'button'; toggle.className = item.status === 'INACTIVE' ? 'primary' : 'secondary'; toggle.textContent = item.status === 'INACTIVE' ? 'Activate' : 'Deactivate';
           toggle.addEventListener('click', () => changeMasterStatus(item, item.status === 'INACTIVE' ? 'ACTIVE' : 'INACTIVE'));
-          actions.append(edit, toggle); row.append(name, actions); host.appendChild(row);
+          const del = document.createElement('button'); del.type = 'button'; del.className = 'logout-btn'; del.textContent = 'Delete'; del.addEventListener('click', () => deleteMasterValue(item));
+          actions.append(edit, toggle, del); row.append(name, actions); host.appendChild(row);
         });
       });
     }
@@ -1580,10 +1615,22 @@
     }
 
     async function renameMasterValue(item) {
-      const name = prompt('Edit option name:', item.name);
+      const name = prompt('Enter the new option name:', item.name);
       if (name === null || !name.trim()) return;
-      try { await saveMasterData({ type: item.type, name: item.name, status: 'INACTIVE' }); const result = await saveMasterData({ type: item.type, name: name.trim(), status: 'ACTIVE' }); masterData = await getMasterData(); applyMasterDropdowns(); renderMasterDataManager(); toast('Option renamed. The previous value was retained as inactive.'); }
-      catch (err) { toast('Could not rename option: ' + (err.message || err), 'error'); }
+      if (name.trim().toLowerCase() === item.name.toLowerCase()) return;
+      try {
+        const result = await api('renameMasterData', { item: { type: item.type, oldName: item.name, newName: name.trim() } });
+        masterData = await getMasterData(); applyMasterDropdowns(); renderMasterDataManager();
+        await refreshAdminData(); toast(result.message || 'Option renamed.');
+      } catch (err) { toast('Could not rename option: ' + (err.message || err), 'error'); }
+    }
+
+    async function deleteMasterValue(item) {
+      if (!confirm('Permanently delete "' + item.name + '"? This is allowed only if no worker record uses it.')) return;
+      try {
+        const result = await api('deleteMasterData', { item: { type: item.type, name: item.name } });
+        masterData = await getMasterData(); applyMasterDropdowns(); renderMasterDataManager(); toast(result.message || 'Option deleted.');
+      } catch (err) { toast(err.message || 'Could not delete option.', 'error'); }
     }
 
     async function changeMasterStatus(item, status) {
@@ -1887,7 +1934,13 @@
         showMessage('Worker registration submitted successfully. Registration ID: ' + result.id, true);
       } catch (err) {
         console.error(err);
-        showMessage('Submission failed: ' + (err.message || err), false);
+        const errorText = err && err.message ? err.message : String(err);
+        if (/already registered|duplicate registration/i.test(errorText)) {
+          alert('This Aadhaar Number is Already Registered. Duplicate Registration Not Allowed.');
+          byId('aadharNumber').focus();
+          byId('aadharNumber').select();
+        }
+        showMessage('Submission failed: ' + errorText, false);
       } finally {
         setBusy(button, false);
       }
@@ -1914,9 +1967,20 @@
     }
 
     function openGateEntry() {
+      // Gate Entry is a public registration page and must never require admin login.
       byId('portalHome').classList.add('hidden');
       byId('adminLoginPanel').classList.add('hidden');
+      byId('adminPanel').style.display = 'none';
       byId('formPanel').classList.remove('hidden');
+      document.body.classList.remove('admin-mode');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function backToPortalHome() {
+      byId('formPanel').classList.add('hidden');
+      byId('adminLoginPanel').classList.add('hidden');
+      byId('adminPanel').style.display = 'none';
+      byId('portalHome').classList.remove('hidden');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
     function showAdminLogin() {
@@ -1959,6 +2023,21 @@
       document.body.classList.add('admin-mode');
       byId('adminPassword').value = '';
       refreshAdminData();
+    });
+
+    byId('changePasswordForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      const currentPassword = byId('currentAdminPassword').value;
+      const newPassword = byId('newAdminPassword').value;
+      const confirmPassword = byId('confirmAdminPassword').value;
+      if (newPassword.length < 10) { toast('New password must contain at least 10 characters.', 'error'); return; }
+      if (newPassword !== confirmPassword) { toast('New password and confirmation do not match.', 'error'); return; }
+      const button = byId('changePasswordButton'); setBusy(button, true, 'Updating…');
+      try {
+        const result = await api('changeAdminPassword', { currentPassword, newPassword });
+        byId('changePasswordForm').reset(); toast(result.message || 'Password changed successfully.');
+      } catch (err) { toast(err.message || 'Password change failed.', 'error'); }
+      finally { setBusy(button, false); }
     });
 
     function logout() {
@@ -2269,16 +2348,59 @@
       return String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
     }
 
-    function printReport() {
-      const table = byId('workersTable').cloneNode(true);
-      const actionIndex = 13; // remove the "Action" column
-      Array.from(table.rows).forEach(row => { if (row.cells.length > actionIndex) row.deleteCell(actionIndex); });
-      const popup = window.open('', '_blank', 'width=1100,height=800');
+    async function printReport() {
+      // Open the print window immediately so the browser does not block it.
+      const popup = window.open('', '_blank', 'width=1200,height=850');
       if (!popup) { toast('Allow pop-ups to print the report.', 'error'); return; }
-      popup.document.write('<!doctype html><html><head><title>Workers Report</title><style>body{font-family:Arial;padding:20px}h1{font-size:20px}table{border-collapse:collapse;width:100%;font-size:10px}th,td{border:1px solid #aaa;padding:5px;text-align:left}th{background:#1f4e78;color:white}img{width:45px;height:45px;object-fit:contain}</style></head><body><h1>Ocean Lifespaces — Workers Report</h1><p>Printed: ' + escapeHtml(new Date().toLocaleString()) + '</p>' + table.outerHTML + '</body></html>');
+      if (!cachedRecords.length) {
+        popup.close();
+        toast('No worker records are available to print.', 'error');
+        return;
+      }
+
+      popup.document.write('<!doctype html><html><head><title>Workers Report</title><style>' +
+        '@page{size:A4 landscape;margin:8mm}*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;color:#111}' +
+        'h1{font-size:16px;margin:0 0 6px}.meta{font-size:9px;margin:0 0 10px}' +
+        'table{border-collapse:collapse;width:100%;table-layout:auto;font-size:7px}' +
+        'thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}' +
+        'th,td{border:1px solid #888;padding:3px 4px;text-align:left;vertical-align:middle;overflow-wrap:anywhere}' +
+        'th{background:#1f4e78!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+        'td img{width:34px;height:38px;object-fit:contain;display:block}' +
+        '.no-data{padding:8px}' +
+        '</style></head><body><h1>Ocean Lifespaces — Workers Report</h1>' +
+        '<p class="meta">Printed: ' + escapeHtml(new Date().toLocaleString()) + ' | Total records: ' + cachedRecords.length + '</p>' +
+        '<table id="printWorkersTable"><thead>' +
+        '<tr><th>S.No.</th><th>Date</th><th>Project</th><th>Worker Name</th><th>DOB</th><th>Mobile</th>' +
+        '<th>Emergency Contact</th><th>Designation</th><th>Supervisor Contact</th><th>Contractor</th><th>State</th>' +
+        '<th>Aadhaar Address</th><th>Aadhaar Number</th><th>Aadhaar Front</th><th>Aadhaar Back</th><th>Worker Photo</th><th>Remarks</th></tr>' +
+        '</thead><tbody id="printWorkersBody"><tr><td class="no-data" colspan="17">Preparing all worker records and photos…</td></tr></tbody></table></body></html>');
       popup.document.close();
-      popup.focus();
-      popup.print();
+
+      try {
+        // Print the complete dataset, not just the visible page or filtered rows.
+        const imageIds = cachedRecords.flatMap(record => [record.aadharFront, record.aadharBack, record.photoUpload]).filter(Boolean);
+        await fetchImages(imageIds, 'thumb');
+        const body = popup.document.getElementById('printWorkersBody');
+        body.replaceChildren();
+        cachedRecords.forEach((record, index) => {
+          const row = createRecordRow(record, index + 1);
+          // The final column is the on-screen Edit action; never include it in reports.
+          if (row.cells.length) row.deleteCell(row.cells.length - 1);
+          // Print-only images are static: remove viewer click handlers.
+          row.querySelectorAll('img').forEach(img => { img.removeAttribute('onclick'); img.style.cursor = 'default'; });
+          body.appendChild(popup.document.importNode(row, true));
+        });
+        await Promise.all(Array.from(popup.document.images).map(img => {
+          if (img.complete) return Promise.resolve();
+          return new Promise(resolve => { img.onload = resolve; img.onerror = resolve; });
+        }));
+        popup.focus();
+        popup.print();
+      } catch (err) {
+        console.error(err);
+        toast('Could not prepare the complete print report: ' + (err.message || err), 'error');
+        popup.close();
+      }
     }
 
     // Turns "data:image/jpeg;base64,AAAA" into bytes that ExcelJS can use.
