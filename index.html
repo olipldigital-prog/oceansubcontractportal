@@ -1116,6 +1116,36 @@
   #contractorContactsPublicPage .contractor-contact-filters { grid-template-columns:1fr; }
 }
 
+
+@media print {
+  @page { size: landscape; margin: 12mm; }
+  body * { visibility: hidden !important; }
+  header, header * { visibility: visible !important; }
+  #contractorContactsPublicPage, #contractorContactsPublicPage * { visibility: visible !important; }
+  header { position: static !important; margin-bottom: 10px !important; }
+  #contractorContactsPublicPage {
+    display: block !important; position: absolute !important; left: 0 !important; top: 105px !important;
+    width: 100% !important; max-width: none !important; height: auto !important; max-height: none !important;
+    overflow: visible !important; padding: 10px !important; margin: 0 !important; box-shadow: none !important;
+    background: #fff !important;
+  }
+  #contractorContactsPublicPage .contractor-contact-table-wrap {
+    overflow: visible !important; max-height: none !important; min-height: 0 !important;
+  }
+  #contractorContactsPublicPage .contractor-contact-table {
+    width: 100% !important; min-width: 0 !important; border-collapse: collapse !important;
+  }
+  #contractorContactsPublicPage .contractor-contact-table th,
+  #contractorContactsPublicPage .contractor-contact-table td {
+    white-space: normal !important; font-size: 9pt !important; padding: 6px !important;
+    border: 1px solid #777 !important; color: #111 !important;
+  }
+  #contractorContactsPublicPage .contractor-contact-table th {
+    background: #294f78 !important; color: #fff !important; print-color-adjust: exact; -webkit-print-color-adjust: exact;
+  }
+  #contractorContactsPublicPage .no-print { display: none !important; }
+}
+
 </style>
 </head>
 
@@ -1390,6 +1420,10 @@
         <button class="secondary" type="button" onclick="resetPublicContractorContactFilters()">Clear Filters</button>
       </div>
       <div class="muted" id="publicContactResultCount" aria-live="polite" style="margin:8px 0 12px">Loading contacts…</div>
+      <div class="contractor-contact-export-actions no-print" style="display:flex;gap:10px;flex-wrap:wrap;margin:0 0 12px">
+        <button class="primary" type="button" onclick="exportPublicContractorContactsExcel()">⬇ Download Excel</button>
+        <button class="secondary" type="button" onclick="printPublicContractorContacts()">🖨 Print</button>
+      </div>
       <div class="contractor-contact-table-wrap">
         <table class="contractor-contact-table">
           <thead><tr><th>S.No.</th><th>Project Name</th><th>Location</th><th>Contractor Agency Name</th><th>Contractor / Manager Name</th><th>Contact No.</th><th>Supervisor Name</th><th>Contact Number</th><th>Date of Entry</th><th>Exit Date</th></tr></thead>
@@ -2310,16 +2344,22 @@
       }
     }
 
-    function filterPublicContractorContacts() {
-      const body = byId('publicContractorContactsBody');
+    function getFilteredPublicContractorContacts() {
       const selectedProject = (byId('publicContactProjectFilter')?.value || '').trim().toLowerCase();
       const query = (byId('publicContactSearch')?.value || '').trim().toLowerCase();
-      const filtered = publicContractorContactsCache.filter(r => {
+      return publicContractorContactsCache.filter(r => {
         const project = String(r.projectName || '').trim().toLowerCase();
         const matchesProject = !selectedProject || project === selectedProject;
         const searchable = [r.projectName,r.location,r.agency,r.managerName,r.managerPhone,r.supervisorName,r.supervisorPhone,r.entryDate,r.exitDate].join(' ').toLowerCase();
         return matchesProject && (!query || searchable.includes(query));
-      });
+      }).sort((a, b) =>
+        String(a.agency || '').trim().localeCompare(String(b.agency || '').trim(), undefined, { sensitivity: 'base', numeric: true })
+      );
+    }
+
+    function filterPublicContractorContacts() {
+      const body = byId('publicContractorContactsBody');
+      const filtered = getFilteredPublicContractorContacts();
       byId('publicContactResultCount').textContent = `Showing ${filtered.length} of ${publicContractorContactsCache.length} contractor contact(s)`;
       if (!filtered.length) {
         body.innerHTML = `<tr><td colspan="10">${publicContractorContactsCache.length ? 'No matching contractor contacts found.' : 'No contractor contact details available.'}</td></tr>`;
@@ -2328,6 +2368,47 @@
       body.innerHTML = filtered.map((r,i) => `<tr><td>${i+1}</td><td>${escapeContactHtml(r.projectName || '')}</td><td>${escapeContactHtml(r.location || '')}</td><td>${escapeContactHtml(r.agency)}</td><td>${escapeContactHtml(r.managerName)}</td><td>${escapeContactHtml(r.managerPhone)}</td><td>${escapeContactHtml(r.supervisorName)}</td><td>${escapeContactHtml(r.supervisorPhone)}</td><td>${escapeContactHtml(formatContactDate(r.entryDate))}</td><td>${escapeContactHtml(formatContactDate(r.exitDate))}</td></tr>`).join('');
     }
 
+    async function exportPublicContractorContactsExcel() {
+      const rows = getFilteredPublicContractorContacts();
+      if (!rows.length) { alert('No contractor contact records available to export.'); return; }
+      if (!window.ExcelJS) { alert('Excel export library is unavailable. Please check your internet connection and try again.'); return; }
+      try {
+        const workbook = new ExcelJS.Workbook();
+        const sheet = workbook.addWorksheet('Contractor Contacts');
+        sheet.columns = [
+          { header: 'S.No.', key: 'serial', width: 9 }, { header: 'Project Name', key: 'project', width: 22 },
+          { header: 'Location', key: 'location', width: 22 }, { header: 'Contractor Agency Name', key: 'agency', width: 32 },
+          { header: 'Contractor / Manager Name', key: 'manager', width: 28 }, { header: 'Contact No.', key: 'managerPhone', width: 18 },
+          { header: 'Supervisor Name', key: 'supervisor', width: 24 }, { header: 'Contact Number', key: 'supervisorPhone', width: 18 },
+          { header: 'Date of Entry', key: 'entryDate', width: 16 }, { header: 'Exit Date', key: 'exitDate', width: 16 }
+        ];
+        rows.forEach((r, i) => sheet.addRow({
+          serial: i + 1, project: r.projectName || '', location: r.location || '', agency: r.agency || '',
+          manager: r.managerName || '', managerPhone: r.managerPhone || '', supervisor: r.supervisorName || '',
+          supervisorPhone: r.supervisorPhone || '', entryDate: formatContactDate(r.entryDate), exitDate: formatContactDate(r.exitDate)
+        }));
+        sheet.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } };
+        sheet.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF294F78' } };
+        sheet.views = [{ state: 'frozen', ySplit: 1 }];
+        sheet.autoFilter = { from: 'A1', to: 'J1' };
+        const buffer = await workbook.xlsx.writeBuffer();
+        const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'Ocean_Contractor_Contact_Details_' + new Date().toISOString().slice(0,10) + '.xlsx';
+        document.body.appendChild(link); link.click(); link.remove();
+        URL.revokeObjectURL(url);
+      } catch (err) {
+        console.error(err);
+        alert('Excel download failed: ' + (err.message || 'Please try again.'));
+      }
+    }
+
+    function printPublicContractorContacts() {
+      if (!getFilteredPublicContractorContacts().length) { alert('No contractor contact records available to print.'); return; }
+      window.print();
+    }
     function resetPublicContractorContactFilters() {
       byId('publicContactProjectFilter').value = '';
       byId('publicContactSearch').value = '';
@@ -2341,7 +2422,10 @@
       try {
         contractorContactsCache = await getContractorContacts(false);
         if (!contractorContactsCache.length) { body.innerHTML = '<tr><td colspan="11">No contractor contacts added yet.</td></tr>'; return; }
-        body.innerHTML = contractorContactsCache.map((r,i) => `<tr><td>${i+1}</td><td>${escapeContactHtml(r.projectName || '')}</td><td>${escapeContactHtml(r.location || '')}</td><td>${escapeContactHtml(r.agency)}</td><td>${escapeContactHtml(r.managerName)}</td><td>${escapeContactHtml(r.managerPhone)}</td><td>${escapeContactHtml(r.supervisorName)}</td><td>${escapeContactHtml(r.supervisorPhone)}</td><td>${escapeContactHtml(formatContactDate(r.entryDate))}</td><td>${escapeContactHtml(formatContactDate(r.exitDate))}</td><td><div class="contractor-contact-actions"><button type="button" class="secondary" onclick="editContractorContact('${encodeURIComponent(r.id)}')">Edit Details</button><button type="button" class="logout-btn" onclick="deleteContractorContact('${encodeURIComponent(r.id)}')">Delete</button></div></td></tr>`).join('');
+        const sortedContacts = [...contractorContactsCache].sort((a, b) =>
+          String(a.agency || '').trim().localeCompare(String(b.agency || '').trim(), undefined, { sensitivity: 'base', numeric: true })
+        );
+        body.innerHTML = sortedContacts.map((r,i) => `<tr><td>${i+1}</td><td>${escapeContactHtml(r.projectName || '')}</td><td>${escapeContactHtml(r.location || '')}</td><td>${escapeContactHtml(r.agency)}</td><td>${escapeContactHtml(r.managerName)}</td><td>${escapeContactHtml(r.managerPhone)}</td><td>${escapeContactHtml(r.supervisorName)}</td><td>${escapeContactHtml(r.supervisorPhone)}</td><td>${escapeContactHtml(formatContactDate(r.entryDate))}</td><td>${escapeContactHtml(formatContactDate(r.exitDate))}</td><td><div class="contractor-contact-actions"><button type="button" class="secondary" onclick="editContractorContact('${encodeURIComponent(r.id)}')">Edit Details</button><button type="button" class="logout-btn" onclick="deleteContractorContact('${encodeURIComponent(r.id)}')">Delete</button></div></td></tr>`).join('');
       } catch (err) { body.innerHTML = `<tr><td colspan="11">${escapeContactHtml(err.message || 'Unable to load contacts.')}</td></tr>`; }
     }
 
