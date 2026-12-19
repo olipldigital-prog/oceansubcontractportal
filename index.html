@@ -912,7 +912,7 @@
 
     /* Persistent navigation: available from every portal section */
     #globalBackHomeBtn {
-      position:fixed; right:22px; bottom:20px; z-index:10050;
+      position:fixed; right:22px; top:18px; bottom:auto; z-index:10050;
       display:none; align-items:center; gap:9px;
       min-height:48px; padding:12px 20px; border:0; border-radius:999px;
       background:#1f4e78; color:#fff; font-size:15px; font-weight:700;
@@ -921,8 +921,12 @@
     #globalBackHomeBtn:hover { background:#163b5d; transform:translateY(-1px); }
     #globalBackHomeBtn:focus-visible { outline:3px solid #fbbf24; outline-offset:3px; }
     @media(max-width:600px) {
-      #globalBackHomeBtn { right:12px; bottom:12px; min-height:44px; padding:10px 16px; font-size:14px; }
+      #globalBackHomeBtn { right:12px; top:10px; bottom:auto; min-height:44px; padding:10px 16px; font-size:14px; }
     }
+
+    /* Use exactly one navigation control throughout the portal. */
+    .context-back-top { display: none !important; }
+
     .portal-home { width:calc(100% - 32px); max-width:1680px; margin:16px auto 24px; padding:20px clamp(14px,2vw,30px); text-align:center; background:#fff; border:1px solid #e2e8f0; border-radius:18px; box-shadow:0 10px 28px rgba(15,23,42,.08); box-sizing:border-box; }
     .home-photo-gallery { display:flex; justify-content:center; align-items:center; width:100%; margin:0 auto 20px; }
     .home-photo { position:relative; width:min(100%,399px); aspect-ratio:399 / 500; height:auto; overflow:hidden; border-radius:13px; background:#fff; box-shadow:0 5px 15px rgba(15,23,42,.13); }
@@ -1199,14 +1203,14 @@
       <div class="form-group"><label for="projectLoginUsername">Project User ID</label><input id="projectLoginUsername" autocomplete="username" required /></div>
       <div class="form-group"><label for="projectLoginPassword">Password</label><input id="projectLoginPassword" type="password" autocomplete="current-password" required /></div>
       <p class="login-error" id="projectLoginError" role="alert" style="display:none"></p>
-      <div class="admin-login-buttons"><button class="primary" id="projectLoginSubmit" type="button" onclick="submitProjectLogin()">Login to Project Report</button><button class="secondary" type="button" onclick="backToPortalHome()">Back</button></div>
+      <div class="admin-login-buttons"><button class="primary" id="projectLoginSubmit" type="button" onclick="submitProjectLogin()">Login to Project Report</button><button class="secondary context-back-top" type="button" onclick="backToPortalHome()">Back</button></div>
     </section>
 
     <!-- ================= PUBLIC PROJECT REPORT ================= -->
     <section class="project-report-page hidden" id="projectReportPage">
       <div class="project-report-head">
         <div><h2 id="projectReportTitle">Project Report</h2><p class="muted" id="projectReportCount">Loading…</p></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="secondary" type="button" onclick="projectLogout()">Logout Project</button><button class="secondary" type="button" onclick="backToPortalHome()">&#8592; Back to Projects</button></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="secondary" type="button" onclick="projectLogout()">Logout Project</button><button class="secondary context-back-top" type="button" onclick="backToPortalHome()">&#8592; Back to Projects</button></div>
       </div>
       <p class="muted">Worker registration details for this assigned project, including DOB, contact numbers, designation, contractor, address and available identity images. Aadhaar number is masked for project users. Project users can never view records belonging to another project.</p>
       <div class="project-report-filters" aria-label="Filter this project's workers">
@@ -1229,7 +1233,7 @@
     <!-- ================= REGISTRATION FORM ================= -->
     <section class="card hidden" id="formPanel">
       <div class="gate-entry-navigation">
-        <button class="secondary" type="button" onclick="backToPortalHome()">&#8592; Back to Home</button>
+        <button class="secondary context-back-top" type="button" onclick="backToPortalHome()">&#8592; Back to Home</button>
         <span class="gate-entry-label">Gate Entry — Worker Registration</span>
       </div>
       <div class="section-title">
@@ -1426,11 +1430,11 @@
       </div>
       <div class="contractor-contact-table-wrap">
         <table class="contractor-contact-table">
-          <thead><tr><th>S.No.</th><th>Project Name</th><th>Location</th><th>Contractor Agency Name</th><th>Contractor / Manager Name</th><th>Contact No.</th><th>Supervisor Name</th><th>Contact Number</th><th>Date of Entry</th><th>Exit Date</th></tr></thead>
-          <tbody id="publicContractorContactsBody"><tr><td colspan="10">Loading contact details…</td></tr></tbody>
+          <thead><tr><th>S.No.</th><th>Project Name</th><th>Location</th><th>Contractor Agency Name</th><th>Work-Category</th><th>Contractor / Manager Name</th><th>Contact No.</th><th>Supervisor Name</th><th>Contact Number</th><th>Date of Entry</th><th>Exit Date</th></tr></thead>
+          <tbody id="publicContractorContactsBody"><tr><td colspan="11">Loading contact details…</td></tr></tbody>
         </table>
       </div>
-      <div class="modal-actions" style="margin-top:16px"><button class="secondary" type="button" onclick="backFromContractorContacts()">Back to Home</button><button class="primary" type="button" onclick="loadPublicContractorContacts()">Refresh</button></div>
+      <div class="modal-actions" style="margin-top:16px"><button class="secondary context-back-top" type="button" onclick="backFromContractorContacts()">Back to Home</button><button class="primary" type="button" onclick="loadPublicContractorContacts()">Refresh</button></div>
     </section>
 
     <!-- ================= ADMIN LOGIN ================= -->
@@ -1522,7 +1526,7 @@
       <section id="contractorContactsAdminPage" class="hidden" aria-label="Contractor contact details management page">
         <div class="master-page-heading">
           <div><h2>Contractor Contact Details</h2><p class="muted">Add, edit and maintain the contractor contact directory.</p></div>
-          <button class="secondary" type="button" onclick="showAdminDashboard()">← Back to Dashboard</button>
+          <button class="secondary context-back-top" type="button" onclick="showAdminDashboard()">← Back to Dashboard</button>
         </div>
 <section class="mini-card" id="contractorContactsAdminManager" style="margin:18px 0" aria-label="Manage contractor contact details">
         <h3>Contractor Contact Details</h3>
@@ -1532,6 +1536,7 @@
           <div class="form-group"><label for="ccProjectName">Project Name</label><input id="ccProjectName" maxlength="150" required placeholder="Project name" /></div>
           <div class="form-group"><label for="ccLocation">Location</label><input id="ccLocation" maxlength="200" required placeholder="Project location" /></div>
           <div class="form-group"><label for="ccAgency">Contractor Agency Name</label><input id="ccAgency" maxlength="150" required placeholder="Agency name" /></div>
+          <div class="form-group"><label for="ccWorkCategory">Work-Category</label><input id="ccWorkCategory" maxlength="150" placeholder="Work category" /></div>
           <div class="form-group"><label for="ccManager">Contractor / Manager Name</label><input id="ccManager" maxlength="120" required placeholder="Manager name" /></div>
           <div class="form-group"><label for="ccManagerPhone">Contact No.</label><input id="ccManagerPhone" maxlength="10" inputmode="numeric" pattern="[0-9]{10}" required placeholder="10-digit number" /></div>
           <div class="form-group"><label for="ccSupervisor">Supervisor Name</label><input id="ccSupervisor" maxlength="120" required placeholder="Supervisor name" /></div>
@@ -1540,14 +1545,18 @@
           <div class="form-group"><label for="ccExitDate">Exit Date</label><input id="ccExitDate" type="date" /></div>
           <div class="form-group"><input id="ccRecordId" type="hidden" /><button class="primary" id="ccSaveButton" type="submit">Add Contact</button> <button class="secondary" id="ccCancelButton" type="button" onclick="resetContractorContactForm()" style="display:none">Cancel</button></div>
         </form>
-        <div class="contractor-contact-table-wrap"><table class="contractor-contact-table"><thead><tr><th>S.No.</th><th>Project Name</th><th>Location</th><th>Contractor Agency Name</th><th>Contractor / Manager Name</th><th>Contact No.</th><th>Supervisor Name</th><th>Contact Number</th><th>Date of Entry</th><th>Exit Date</th><th>Action</th></tr></thead><tbody id="adminContractorContactsBody"><tr><td colspan="11">Loading…</td></tr></tbody></table></div>
+        <div class="contractor-contact-admin-search" style="display:flex;justify-content:flex-end;align-items:center;gap:10px;margin:14px 0 10px;">
+          <label for="adminContractorContactSearch" style="font-weight:600;white-space:nowrap;">Search Contacts</label>
+          <input id="adminContractorContactSearch" class="search-field" type="search" placeholder="Search project, agency, work-category, manager, supervisor, phone…" oninput="filterAdminContractorContacts()" style="max-width:420px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;" />
+        </div>
+        <div class="contractor-contact-table-wrap"><table class="contractor-contact-table"><thead><tr><th>S.No.</th><th>Project Name</th><th>Location</th><th>Contractor Agency Name</th><th>Work-Category</th><th>Contractor / Manager Name</th><th>Contact No.</th><th>Supervisor Name</th><th>Contact Number</th><th>Date of Entry</th><th>Exit Date</th><th>Action</th></tr></thead><tbody id="adminContractorContactsBody"><tr><td colspan="12">Loading…</td></tr></tbody></table></div>
       </section>
       </section>
 
       <section id="masterDataPage" class="hidden" aria-label="Master data management page">
         <div class="master-page-heading">
           <div><h2>Worker Administration Settings</h2><p class="muted">Manage registration master data and administrator security.</p></div>
-          <button class="secondary" type="button" onclick="showAdminDashboard()">Back to Worker Dashboard</button>
+          <button class="secondary context-back-top" type="button" onclick="showAdminDashboard()">Back to Worker Dashboard</button>
         </div>
       <section class="mini-card master-manager" aria-label="Manage registration dropdowns">
         <h3>Manage Projects, Designations &amp; Contractor Agencies</h3>
@@ -2338,7 +2347,7 @@
 
     async function loadPublicContractorContacts() {
       const body = byId('publicContractorContactsBody');
-      body.innerHTML = '<tr><td colspan="10">Loading contact details…</td></tr>';
+      body.innerHTML = '<tr><td colspan="11">Loading contact details…</td></tr>';
       try {
         publicContractorContactsCache = await getContractorContacts(true);
         const projectSelect = byId('publicContactProjectFilter');
@@ -2348,7 +2357,7 @@
         if (projects.includes(previousProject)) projectSelect.value = previousProject;
         filterPublicContractorContacts();
       } catch (err) {
-        body.innerHTML = `<tr><td colspan="10">${escapeContactHtml(err.message || 'Unable to load contacts.')}</td></tr>`;
+        body.innerHTML = `<tr><td colspan="12">${escapeContactHtml(err.message || 'Unable to load contacts.')}</td></tr>`;
         byId('publicContactResultCount').textContent = 'Unable to load contacts.';
       }
     }
@@ -2359,7 +2368,7 @@
       return publicContractorContactsCache.filter(r => {
         const project = String(r.projectName || '').trim().toLowerCase();
         const matchesProject = !selectedProject || project === selectedProject;
-        const searchable = [r.projectName,r.location,r.agency,r.managerName,r.managerPhone,r.supervisorName,r.supervisorPhone,r.entryDate,r.exitDate].join(' ').toLowerCase();
+        const searchable = [r.projectName,r.location,r.agency,r.workCategory,r.managerName,r.managerPhone,r.supervisorName,r.supervisorPhone,r.entryDate,r.exitDate].join(' ').toLowerCase();
         return matchesProject && (!query || searchable.includes(query));
       }).sort((a, b) =>
         String(a.agency || '').trim().localeCompare(String(b.agency || '').trim(), undefined, { sensitivity: 'base', numeric: true })
@@ -2371,10 +2380,10 @@
       const filtered = getFilteredPublicContractorContacts();
       byId('publicContactResultCount').textContent = `Showing ${filtered.length} of ${publicContractorContactsCache.length} contractor contact(s)`;
       if (!filtered.length) {
-        body.innerHTML = `<tr><td colspan="10">${publicContractorContactsCache.length ? 'No matching contractor contacts found.' : 'No contractor contact details available.'}</td></tr>`;
+        body.innerHTML = `<tr><td colspan="11">${publicContractorContactsCache.length ? 'No matching contractor contacts found.' : 'No contractor contact details available.'}</td></tr>`;
         return;
       }
-      body.innerHTML = filtered.map((r,i) => `<tr><td>${i+1}</td><td>${escapeContactHtml(r.projectName || '')}</td><td>${escapeContactHtml(r.location || '')}</td><td>${escapeContactHtml(r.agency)}</td><td>${escapeContactHtml(r.managerName)}</td><td>${escapeContactHtml(r.managerPhone)}</td><td>${escapeContactHtml(r.supervisorName)}</td><td>${escapeContactHtml(r.supervisorPhone)}</td><td>${escapeContactHtml(formatContactDate(r.entryDate))}</td><td>${escapeContactHtml(formatContactDate(r.exitDate))}</td></tr>`).join('');
+      body.innerHTML = filtered.map((r,i) => `<tr><td>${i+1}</td><td>${escapeContactHtml(r.projectName || '')}</td><td>${escapeContactHtml(r.location || '')}</td><td>${escapeContactHtml(r.agency)}</td><td>${escapeContactHtml(r.workCategory || '')}</td><td>${escapeContactHtml(r.managerName)}</td><td>${escapeContactHtml(r.managerPhone)}</td><td>${escapeContactHtml(r.supervisorName)}</td><td>${escapeContactHtml(r.supervisorPhone)}</td><td>${escapeContactHtml(formatContactDate(r.entryDate))}</td><td>${escapeContactHtml(formatContactDate(r.exitDate))}</td></tr>`).join('');
     }
 
     async function exportPublicContractorContactsExcel() {
@@ -2386,20 +2395,20 @@
         const sheet = workbook.addWorksheet('Contractor Contacts');
         sheet.columns = [
           { header: 'S.No.', key: 'serial', width: 9 }, { header: 'Project Name', key: 'project', width: 22 },
-          { header: 'Location', key: 'location', width: 22 }, { header: 'Contractor Agency Name', key: 'agency', width: 32 },
+          { header: 'Location', key: 'location', width: 22 }, { header: 'Contractor Agency Name', key: 'agency', width: 32 }, { header: 'Work-Category', key: 'workCategory', width: 22 },
           { header: 'Contractor / Manager Name', key: 'manager', width: 28 }, { header: 'Contact No.', key: 'managerPhone', width: 18 },
           { header: 'Supervisor Name', key: 'supervisor', width: 24 }, { header: 'Contact Number', key: 'supervisorPhone', width: 18 },
           { header: 'Date of Entry', key: 'entryDate', width: 16 }, { header: 'Exit Date', key: 'exitDate', width: 16 }
         ];
         rows.forEach((r, i) => sheet.addRow({
-          serial: i + 1, project: r.projectName || '', location: r.location || '', agency: r.agency || '',
+          serial: i + 1, project: r.projectName || '', location: r.location || '', agency: r.agency || '', workCategory: r.workCategory || '',
           manager: r.managerName || '', managerPhone: r.managerPhone || '', supervisor: r.supervisorName || '',
           supervisorPhone: r.supervisorPhone || '', entryDate: formatContactDate(r.entryDate), exitDate: formatContactDate(r.exitDate)
         }));
         sheet.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } };
         sheet.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF294F78' } };
         sheet.views = [{ state: 'frozen', ySplit: 1 }];
-        sheet.autoFilter = { from: 'A1', to: 'J1' };
+        sheet.autoFilter = { from: 'A1', to: 'K1' };
         const buffer = await workbook.xlsx.writeBuffer();
         const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
         const url = URL.createObjectURL(blob);
@@ -2427,15 +2436,30 @@
     async function loadAdminContractorContacts() {
       const body = byId('adminContractorContactsBody');
       if (!body) return;
-      body.innerHTML = '<tr><td colspan="11">Loading…</td></tr>';
+      body.innerHTML = '<tr><td colspan="12">Loading…</td></tr>';
       try {
         contractorContactsCache = await getContractorContacts(false);
-        if (!contractorContactsCache.length) { body.innerHTML = '<tr><td colspan="11">No contractor contacts added yet.</td></tr>'; return; }
-        const sortedContacts = [...contractorContactsCache].sort((a, b) =>
-          String(a.agency || '').trim().localeCompare(String(b.agency || '').trim(), undefined, { sensitivity: 'base', numeric: true })
-        );
-        body.innerHTML = sortedContacts.map((r,i) => `<tr><td>${i+1}</td><td>${escapeContactHtml(r.projectName || '')}</td><td>${escapeContactHtml(r.location || '')}</td><td>${escapeContactHtml(r.agency)}</td><td>${escapeContactHtml(r.managerName)}</td><td>${escapeContactHtml(r.managerPhone)}</td><td>${escapeContactHtml(r.supervisorName)}</td><td>${escapeContactHtml(r.supervisorPhone)}</td><td>${escapeContactHtml(formatContactDate(r.entryDate))}</td><td>${escapeContactHtml(formatContactDate(r.exitDate))}</td><td><div class="contractor-contact-actions"><button type="button" class="secondary" onclick="editContractorContact('${encodeURIComponent(r.id)}')">Edit Details</button><button type="button" class="logout-btn" onclick="deleteContractorContact('${encodeURIComponent(r.id)}')">Delete</button></div></td></tr>`).join('');
-      } catch (err) { body.innerHTML = `<tr><td colspan="11">${escapeContactHtml(err.message || 'Unable to load contacts.')}</td></tr>`; }
+        filterAdminContractorContacts();
+      } catch (err) { body.innerHTML = `<tr><td colspan="12">${escapeContactHtml(err.message || 'Unable to load contacts.')}</td></tr>`; }
+    }
+
+    function filterAdminContractorContacts() {
+      const body = byId('adminContractorContactsBody');
+      if (!body) return;
+      const query = (byId('adminContractorContactSearch')?.value || '').trim().toLowerCase();
+      const sortedContacts = [...contractorContactsCache].sort((a, b) =>
+        String(a.agency || '').trim().localeCompare(String(b.agency || '').trim(), undefined, { sensitivity: 'base', numeric: true })
+      );
+      const filtered = sortedContacts.filter(r => {
+        const searchable = [r.projectName, r.location, r.agency, r.workCategory, r.managerName, r.managerPhone,
+          r.supervisorName, r.supervisorPhone, r.entryDate, r.exitDate].join(' ').toLowerCase();
+        return !query || searchable.includes(query);
+      });
+      if (!filtered.length) {
+        body.innerHTML = `<tr><td colspan="12">${contractorContactsCache.length ? 'No matching contractor contacts found.' : 'No contractor contacts added yet.'}</td></tr>`;
+        return;
+      }
+      body.innerHTML = filtered.map((r,i) => `<tr><td>${i+1}</td><td>${escapeContactHtml(r.projectName || '')}</td><td>${escapeContactHtml(r.location || '')}</td><td>${escapeContactHtml(r.agency)}</td><td>${escapeContactHtml(r.workCategory || '')}</td><td>${escapeContactHtml(r.managerName)}</td><td>${escapeContactHtml(r.managerPhone)}</td><td>${escapeContactHtml(r.supervisorName)}</td><td>${escapeContactHtml(r.supervisorPhone)}</td><td>${escapeContactHtml(formatContactDate(r.entryDate))}</td><td>${escapeContactHtml(formatContactDate(r.exitDate))}</td><td><div class="contractor-contact-actions"><button type="button" class="secondary" onclick="editContractorContact('${encodeURIComponent(r.id)}')">Edit Details</button><button type="button" class="logout-btn" onclick="deleteContractorContact('${encodeURIComponent(r.id)}')">Delete</button></div></td></tr>`).join('');
     }
 
     function resetContractorContactForm() {
@@ -2446,7 +2470,7 @@
 
     function editContractorContact(encodedId) {
       const id = decodeURIComponent(encodedId); const r = contractorContactsCache.find(x => String(x.id)===id); if (!r) return;
-      byId('ccRecordId').value=r.id; byId('ccProjectName').value=r.projectName || ''; byId('ccLocation').value=r.location || ''; byId('ccAgency').value=r.agency; byId('ccManager').value=r.managerName;
+      byId('ccRecordId').value=r.id; byId('ccProjectName').value=r.projectName || ''; byId('ccLocation').value=r.location || ''; byId('ccAgency').value=r.agency || ''; byId('ccWorkCategory').value=r.workCategory || ''; byId('ccManager').value=r.managerName || '';
       byId('ccManagerPhone').value=r.managerPhone; byId('ccSupervisor').value=r.supervisorName; byId('ccSupervisorPhone').value=r.supervisorPhone; byId('ccEntryDate').value=r.entryDate || ''; byId('ccExitDate').value=r.exitDate || '';
       byId('ccSaveButton').textContent='Save Changes'; byId('ccCancelButton').style.display='inline-block';
       byId('ccEditNotice').classList.remove('hidden');
@@ -2467,7 +2491,7 @@
       const entryDate=byId('ccEntryDate').value, exitDate=byId('ccExitDate').value;
       if(!entryDate){toast('Please select the Date of Entry.','error');return;}
       if(exitDate && exitDate < entryDate){toast('Exit Date cannot be earlier than Date of Entry.','error');return;}
-      const record={id:byId('ccRecordId').value,projectName:byId('ccProjectName').value.trim(),location:byId('ccLocation').value.trim(),agency:byId('ccAgency').value.trim(),managerName:byId('ccManager').value.trim(),managerPhone,supervisorName:byId('ccSupervisor').value.trim(),supervisorPhone,entryDate,exitDate};
+      const record={id:byId('ccRecordId').value,projectName:byId('ccProjectName').value.trim(),location:byId('ccLocation').value.trim(),agency:byId('ccAgency').value.trim(),workCategory:byId('ccWorkCategory').value.trim(),managerName:byId('ccManager').value.trim(),managerPhone,supervisorName:byId('ccSupervisor').value.trim(),supervisorPhone,entryDate,exitDate};
       try { const result=await api('saveContractorContact',{record}); toast(result.message || 'Contact saved.'); resetContractorContactForm(); await loadAdminContractorContacts(); }
       catch(err){toast(err.message || 'Could not save contact.','error');}
     });
@@ -3588,9 +3612,11 @@
       const home = document.getElementById('portalHome');
       const button = document.getElementById('globalBackHomeBtn');
       if (!home || !button) return;
-      const sync = () => { button.style.display = home.classList.contains('hidden') ? 'inline-flex' : 'none'; };
+      const sync = () => {
+        button.style.display = home.classList.contains('hidden') ? 'inline-flex' : 'none';
+      };
       sync();
-      new MutationObserver(sync).observe(home, { attributes:true, attributeFilter:['class'] });
+      new MutationObserver(sync).observe(document.body, { attributes:true, childList:true, subtree:true, attributeFilter:['class','style'] });
     })();
     loadMasterData();
   </script>
